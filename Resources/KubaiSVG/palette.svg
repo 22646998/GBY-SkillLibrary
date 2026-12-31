@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -3.3 31.6 31.6" width="192" height="192" fill="none"><defs><linearGradient id="ki-palette-loS-i9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F287AE"></stop><stop offset="1" stop-color="#EF709F"></stop></linearGradient><linearGradient id="ki-palette-upS-i9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9C6D9"></stop><stop offset="1" stop-color="#F5A3C2"></stop></linearGradient><linearGradient id="ki-palette-pure-i9-2F6FE0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B92B64"></stop><stop offset="1" stop-color="#B92B64"></stop></linearGradient>
+  <filter id="ki-palette-sh-i9" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.945 0 0 0 0 0.494 0 0 0 0 0.655 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-palette-hi-i9" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-palette-ol-i9-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="evenodd" d="M26.091 16.719A11.4 11.4 0 1 0 19.989 22.979A4.4 4.4 0 0 1 26.091 16.719ZM10.1 17.6A2.3 2.3 0 1 0 14.7 17.6A2.3 2.3 0 1 0 10.1 17.6Z"></path></mask></defs><g transform="translate(-0.31 -0.25) scale(1.02)"><g filter="url(#ki-palette-sh-i9)"><g filter="url(#ki-palette-hi-i9)"><g transform="rotate(0 12.4 17.6)"><path d="M26.091 16.719A11.4 11.4 0 1 0 19.989 22.979A4.4 4.4 0 0 1 26.091 16.719ZM10.1 17.6A2.3 2.3 0 1 0 14.7 17.6A2.3 2.3 0 1 0 10.1 17.6Z" fill-rule="evenodd" fill="url(#ki-palette-loS-i9)"></path></g></g></g>
+    <g transform="rotate(0 12.4 17.6)"><path d="M26.091 16.719A11.4 11.4 0 1 0 19.989 22.979A4.4 4.4 0 0 1 26.091 16.719ZM10.1 17.6A2.3 2.3 0 1 0 14.7 17.6A2.3 2.3 0 1 0 10.1 17.6Z" fill-rule="evenodd" mask="url(#ki-palette-ol-i9-0)" stroke="#EA407E" fill="none" stroke-width="2"></path>
+    <circle cx="9.6" cy="10.4" fill="#fff" r="2.4"></circle><circle cx="13" cy="5.6" fill="url(#ki-palette-pure-i9-2F6FE0)" r="2.4"></circle><circle cx="18.8" cy="5.6" fill="#fff" r="2.4"></circle><circle cx="22.2" cy="10.6" fill="url(#ki-palette-pure-i9-2F6FE0)" r="2.4"></circle></g></g></svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -3.3 31.6 31.6" width="192" height="192" fill="none"><defs><linearGradient id="ki-digital19pet-loS-i100" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B56B"></stop><stop offset="1" stop-color="#F5A750"></stop></linearGradient><linearGradient id="ki-digital19pet-upS-i100" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBDCB9"></stop><stop offset="1" stop-color="#F8C78F"></stop></linearGradient>
+  <filter id="ki-digital19pet-sh-i100" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.961 0 0 0 0 0.69 0 0 0 0 0.373 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-digital19pet-hi-i100" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-digital19pet-ol-i100-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M6.1 13.5A9.4 11.6 0 0 1 24.9 13.5A9.4 9.6 0 0 1 6.1 13.5Z"></path></mask></defs><g transform="translate(-1.705 -1.375) scale(1.11)"><g filter="url(#ki-digital19pet-sh-i100)"><g filter="url(#ki-digital19pet-hi-i100)"><g><path d="M6.1 13.5A9.4 11.6 0 0 1 24.9 13.5A9.4 9.6 0 0 1 6.1 13.5Z" fill="url(#ki-digital19pet-loS-i100)"></path></g></g></g><g><path d="M6.1 13.5A9.4 11.6 0 0 1 24.9 13.5A9.4 9.6 0 0 1 6.1 13.5Z" mask="url(#ki-digital19pet-ol-i100-0)" stroke="#F18A14" fill="none" stroke-width="2"></path><path d="M10.3 8Q10.3 6.4 11.9 6.4L19.1 6.4Q20.7 6.4 20.7 8L20.7 13.6Q20.7 15.2 19.1 15.2L11.9 15.2Q10.3 15.2 10.3 13.6Z" fill="#fff"></path></g>
+      <path d="M12.5 11Q12.5 10.4 13.1 10.4L13.9 10.4Q14.5 10.4 14.5 11L14.5 11.8Q14.5 11.8 14.5 11.8L16.5 11.8Q16.5 11.8 16.5 11.8L16.5 11Q16.5 10.4 17.1 10.4L17.9 10.4Q18.5 10.4 18.5 11L18.5 15.2Q18.5 15.2 18.5 15.2L12.5 15.2Q12.5 15.2 12.5 15.2Z" transform="" fill="#BF5C10"></path>
+      <path d="M9.7 18.4A1.2 1.2 0 1 0 12.1 18.4A1.2 1.2 0 1 0 9.7 18.4ZM18.9 18.4A1.2 1.2 0 1 0 21.3 18.4A1.2 1.2 0 1 0 18.9 18.4Z" fill="#fff"></path>
+      <path d="M14.3 18.4A1.2 1.2 0 1 0 16.7 18.4A1.2 1.2 0 1 0 14.3 18.4Z" fill="#fff" transform="translate(15.5 18.4) scale(1) translate(-15.5 -18.4)"></path></g></svg>

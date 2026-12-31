@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -3.3 31.6 31.6" width="192" height="192" fill="none"><defs><linearGradient id="ki-download-loS-i63" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74ADFC"></stop><stop offset="1" stop-color="#5B9DFB"></stop></linearGradient><linearGradient id="ki-download-upS-i63" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDD8FE"></stop><stop offset="1" stop-color="#96C0FD"></stop></linearGradient>
+  <filter id="ki-download-sh-i63" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.412 0 0 0 0 0.651 0 0 0 0 0.988 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-download-hi-i63" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-download-ol-i63-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M4 12.5A11.5 11.5 0 1 0 27 12.5A11.5 11.5 0 1 0 4 12.5Z"></path></mask><mask id="ki-download-ol-i63-1" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M6.426 15.6Q4.426 15.6 5.129 17.47A11.5 11.5 0 0 0 15.5 24L15.5 24A11.5 11.5 0 0 0 25.871 17.47Q26.574 15.6 24.574 15.6Z"></path></mask></defs>
+    <g filter="url(#ki-download-sh-i63)"><g filter="url(#ki-download-hi-i63)"><path d="M4 12.5A11.5 11.5 0 1 0 27 12.5A11.5 11.5 0 1 0 4 12.5Z" fill="url(#ki-download-loS-i63)"></path></g></g>
+    <path d="M4 12.5A11.5 11.5 0 1 0 27 12.5A11.5 11.5 0 1 0 4 12.5Z" mask="url(#ki-download-ol-i63-0)" stroke="#227CFA" fill="none" stroke-width="2"></path>
+    <path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15.5 3V12.4M11.9 8.8L15.5 12.4L19.1 8.8"></path>
+    <g filter="url(#ki-download-hi-i63)"><path fill="url(#ki-download-upS-i63)" d="M6.426 15.6Q4.426 15.6 5.129 17.47A11.5 11.5 0 0 0 15.5 24L15.5 24A11.5 11.5 0 0 0 25.871 17.47Q26.574 15.6 24.574 15.6Z"></path></g>
+    <path mask="url(#ki-download-ol-i63-1)" d="M6.426 15.6Q4.426 15.6 5.129 17.47A11.5 11.5 0 0 0 15.5 24L15.5 24A11.5 11.5 0 0 0 25.871 17.47Q26.574 15.6 24.574 15.6Z" stroke="#227CFA" fill="none" stroke-width="2"></path></svg>

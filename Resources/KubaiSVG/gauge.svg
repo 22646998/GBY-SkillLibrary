@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -3.3 31.6 31.6" width="192" height="192" fill="none"><defs><linearGradient id="ki-gauge-loS-i47" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66C0DC"></stop><stop offset="1" stop-color="#4AB4D5"></stop></linearGradient><linearGradient id="ki-gauge-upS-i47" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7E1EE"></stop><stop offset="1" stop-color="#8BCFE4"></stop></linearGradient>
+  <filter id="ki-gauge-sh-i47" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.353 0 0 0 0 0.733 0 0 0 0 0.851 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-gauge-hi-i47" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-gauge-ol-i47-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M4 16.4A11.5 11.5 0 0 1 27 16.4V18.8Q27 21 24.8 21H6.2Q4 21 4 18.8Z"></path></mask></defs><g transform="translate(-0.93 -1.55) scale(1.06)"><g filter="url(#ki-gauge-sh-i47)"><g filter="url(#ki-gauge-hi-i47)"><path d="M4 16.4A11.5 11.5 0 0 1 27 16.4V18.8Q27 21 24.8 21H6.2Q4 21 4 18.8Z" fill="url(#ki-gauge-loS-i47)"></path></g></g><path d="M4 16.4A11.5 11.5 0 0 1 27 16.4V18.8Q27 21 24.8 21H6.2Q4 21 4 18.8Z" mask="url(#ki-gauge-ol-i47-0)" stroke="#0C9BC7" fill="none" stroke-width="2"></path>
+    <path d="M7.1 16.4A8.4 8.4 0 0 1 23.9 16.4Z" fill="#fff"></path>
+    <path d="M14.2 16.4Q14.2 16.4 14.2 16.4L15.411 9.692Q15.5 9.2 15.589 9.692L16.8 16.4Q16.8 16.4 16.8 16.4Z" transform="rotate(-55 15.5 16.4)" fill="#09679D"></path>
+    <circle cx="15.5" cy="16.4" r="1.9" fill="#09679D"></circle></g></svg>

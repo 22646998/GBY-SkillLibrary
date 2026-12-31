@@ -1,0 +1,20 @@
+{
+  "fill" : { "solid" : "extended-srgb:0.1058823529,0.4588235294,0.8627450980,1" },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : { "solid" : "extended-srgb:1,1,1,1" },
+          "glass" : false,
+          "image-name" : "G.png",
+          "name" : "G",
+          "position" : { "scale" : 0.5988304094, "translation-in-points" : [-2.961,3.027] }
+        }
+      ],
+      "name" : "GBY",
+      "shadow" : { "kind" : "neutral", "opacity" : 0 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

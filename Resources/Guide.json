@@ -1,0 +1,2632 @@
+{
+  "game-art-2d": {
+    "title": "制作 2D 游戏素材",
+    "summary": "把角色、地砖和背景做成能放进 Godot 或 Phaser 的 2D 素材。",
+    "example": "把这张角色图拆成 4 帧走路动画，检查导入 Godot 后脚底会不会跳动。",
+    "keywords": "2D 素材 游戏素材 精灵图 素材切图 瓦片 拼接 透明边 像素图 sprite",
+    "number": 1,
+    "category": "游戏制作",
+    "symbol": "square.grid.3x3.fill",
+    "tip": "画面本身想改得更好看，选「绘制像素角色」。如果需要准备整套道具，选「批量制作游戏素材」。",
+    "related": [
+      "game-graphics",
+      "create-game-assets"
+    ],
+    "suggestions": [
+      "为森林关卡绘制能无缝平铺的草地和泥路，附上转角拼接示例。",
+      "检查这组精灵图的透明边和锚点，修复角色切帧时的抖动。"
+    ],
+    "exampleTitles": [
+      "拆分走路动画",
+      "绘制无缝地砖",
+      "检查精灵图"
+    ]
+  },
+  "game-ui-design": {
+    "title": "设计游戏界面",
+    "summary": "安排血条、背包、菜单和按钮，也能检查手柄操作是否顺手。",
+    "example": "帮我改这个背包界面，让手柄能快速切换装备，长物品名也能看清。",
+    "keywords": "游戏界面 游戏UI HUD 界面设计 技能栏 设置 对话框 新手引导",
+    "number": 2,
+    "category": "游戏制作",
+    "symbol": "rectangle.3.group.fill",
+    "tip": "",
+    "related": [
+      "game-combat-design",
+      "swiftui-specialist"
+    ],
+    "suggestions": [
+      "给战斗画面安排生命值、技能冷却和任务提示，给角色周围留出视野。",
+      "设计一套暂停菜单，列出键盘、手柄和触屏的焦点切换规则。"
+    ],
+    "exampleTitles": [
+      "优化背包布局",
+      "安排战斗信息",
+      "设计暂停菜单"
+    ]
+  },
+  "game-art-direction": {
+    "title": "确定美术风格",
+    "summary": "给整款游戏确定画风、配色和造型规则，让不同素材看起来像同一个世界。",
+    "example": "给海岛探险游戏定一套清晨配色，示范角色、树木和宝箱怎么用色。",
+    "keywords": "美术风格 游戏画风 风格统一 美术指导 风格板 moodboard 视觉方向",
+    "number": 3,
+    "category": "游戏制作",
+    "symbol": "paintpalette.fill",
+    "tip": "先定配色和视觉规则，再用「批量制作游戏素材」制作具体素材。",
+    "related": [
+      "game-environment-art",
+      "create-game-assets"
+    ],
+    "suggestions": [
+      "给沙漠驿站做两套色稿，用同一构图对比正午和黄昏的气氛。",
+      "检查这批场景和人物的画风，整理光源、描边和材质规范。"
+    ],
+    "exampleTitles": [
+      "确定海岛风格",
+      "对比沙漠配色",
+      "统一角色和场景"
+    ]
+  },
+  "game-preproduction": {
+    "title": "规划游戏原型",
+    "summary": "把游戏点子拆成可试玩的小版本，明确先做什么、怎么判断好不好玩。",
+    "example": "我一个人有两周时间，帮我把种田游戏缩成能试玩的版本，列出要砍掉的功能。",
+    "keywords": "游戏立项 做游戏 从零开始 项目管理 排期 制作计划 玩法验证 策划 demo",
+    "number": 4,
+    "category": "游戏制作",
+    "symbol": "flag.checkered",
+    "tip": "",
+    "related": [
+      "game-technical-design",
+      "game-level-design"
+    ],
+    "suggestions": [
+      "把这个解谜点子写成一页原型方案，标出最值得先验证的玩法。",
+      "为第一次试玩设计五个观察点，帮我判断玩家是否理解了核心规则。"
+    ],
+    "exampleTitles": [
+      "缩小制作范围",
+      "整理解谜方案",
+      "规划首次试玩"
+    ]
+  },
+  "game-environment-art": {
+    "title": "布置游戏场景",
+    "summary": "给已有地图布置建筑、植被、材质和光照，让玩家看得出哪里能走。",
+    "example": "保留地图路线，用灯光和地标让玩家在夜晚也能看见出口。",
+    "keywords": "场景布置 环境美术 游戏场景 布景 灯光 氛围 背景 建模",
+    "number": 5,
+    "category": "游戏制作",
+    "symbol": "mountain.2.fill",
+    "tip": "装饰、材质和光线用这项。想改变地图走法，请看「设计关卡和路线」。",
+    "related": [
+      "game-level-design",
+      "game-art-direction"
+    ],
+    "suggestions": [
+      "给空旷的集市分出前景、中景和远景，保留主路和交互物的辨识度。",
+      "把这张灰盒地图做成废弃车站，规划可复用的墙体、道具和灯光。"
+    ],
+    "exampleTitles": [
+      "引导玩家视线",
+      "划分场景层次",
+      "细化灰盒地图"
+    ]
+  },
+  "game-audio-design": {
+    "title": "设计游戏音效",
+    "summary": "设计脚步、命中、环境音，调整出现时机、音量和循环衔接。",
+    "example": "战斗时听不清敌人的蓄力声，帮我检查哪些声音盖住了它。",
+    "keywords": "游戏声音 游戏音效 配乐 音乐 声音 混音 听感 audio BGM",
+    "number": 6,
+    "category": "游戏制作",
+    "symbol": "waveform",
+    "tip": "",
+    "related": [
+      "game-vfx-design",
+      "game-combat-design"
+    ],
+    "suggestions": [
+      "为草地、木板和石阶设计脚步声，避免跑动时重复。",
+      "让雨声无缝循环，进屋后减弱，开门时自然恢复。"
+    ],
+    "exampleTitles": [
+      "突出蓄力声",
+      "区分脚步声",
+      "衔接室内外雨声"
+    ]
+  },
+  "game-vfx-design": {
+    "title": "制作视觉特效",
+    "summary": "设计攻击预警、命中闪光和粒子，让玩家看清范围与时机。",
+    "example": "给冰冻技能做一套预警、爆发、消散特效，别挡住地面的危险区域。",
+    "keywords": "战斗特效 游戏特效 爆炸 闪烁 拖尾 粒子 魔法 击中 打击感",
+    "number": 7,
+    "category": "游戏制作",
+    "symbol": "sparkles",
+    "tip": "攻击范围是否看得清看特效。敌人留给玩家多少反应时间看「调整战斗手感」。",
+    "related": [
+      "game-combat-design",
+      "game-audio-design"
+    ],
+    "suggestions": [
+      "给角色冲刺加一道短暂的残影，速度越快，拖尾越长。",
+      "检查这场多人战斗的粒子数量，优先保留能提示危险的特效。"
+    ],
+    "exampleTitles": [
+      "制作冰冻特效",
+      "增加冲刺拖尾",
+      "检查粒子效果"
+    ]
+  },
+  "game-combat-design": {
+    "title": "调整战斗手感",
+    "summary": "调整出招、闪避、伤害和敌人行为，让玩家有机会看懂并反击。",
+    "example": "这个首领的重击总躲不开，帮我调整前摇、闪避时机和攻击间隔。",
+    "keywords": "战斗手感 战斗设计 打击感 怪物 boss 招式 数值平衡 武器 操作",
+    "number": 8,
+    "category": "游戏制作",
+    "symbol": "scope",
+    "tip": "",
+    "related": [
+      "game-vfx-design",
+      "game-animation-pipeline"
+    ],
+    "suggestions": [
+      "调整轻攻击的三段连招，让输入稍早时也能顺利接上下一招。",
+      "我想让盾牌格挡更有分量，帮我调命中停顿、击退和震动反馈。"
+    ],
+    "exampleTitles": [
+      "调整闪避时机",
+      "优化三段连招",
+      "加强格挡反馈"
+    ]
+  },
+  "game-technical-design": {
+    "title": "编写游戏玩法",
+    "summary": "在项目里实现玩法和系统，接入素材，排查运行时的问题。",
+    "example": "在现有项目里加二段跳，落地后恢复次数，并测试从平台边缘起跳的情况。",
+    "keywords": "玩法编程 游戏开发 做游戏 写代码 工程 原型 修bug 玩法实现 技术选型 游戏机制",
+    "number": 9,
+    "category": "游戏制作",
+    "symbol": "chevron.left.forwardslash.chevron.right",
+    "tip": "",
+    "related": [
+      "game-preproduction",
+      "game-level-design"
+    ],
+    "suggestions": [
+      "实现一个开关控制两扇门的机关，读档后保持上次状态。",
+      "给拾取系统加背包容量限制，满了时提示玩家并保留地上的道具。"
+    ],
+    "exampleTitles": [
+      "实现二段跳",
+      "联动机关门",
+      "限制背包容量"
+    ]
+  },
+  "game-level-design": {
+    "title": "设计关卡和路线",
+    "summary": "决定地图怎么走、敌人在哪出现、难点怎么逐步增加。",
+    "example": "设计一个 3 分钟的新手关，先教跳跃，再让玩家用跳跃躲开敌人。",
+    "keywords": "关卡路线 关卡设计 地图 路线 探索 迷路 障碍 地形 引导",
+    "number": 10,
+    "category": "游戏制作",
+    "symbol": "map.fill",
+    "tip": "路线走起来有趣用这项。路线已经做好，想让环境更美观，选「布置游戏场景」。",
+    "related": [
+      "game-environment-art",
+      "game-combat-design"
+    ],
+    "suggestions": [
+      "给矿洞设计一条安全主路和一条高风险捷径，在汇合处安排奖励。",
+      "根据这份试玩记录找出玩家反复迷路的位置，尽量少用指示箭头。"
+    ],
+    "exampleTitles": [
+      "设计新手关卡",
+      "规划矿洞路线",
+      "分析试玩记录"
+    ]
+  },
+  "game-technical-art": {
+    "title": "修复模型导入问题",
+    "summary": "排查模型进引擎后变形、贴图丢失、骨骼错位等技术问题。",
+    "example": "角色在 Blender 里正常，导入引擎后手臂扭曲，帮我查骨骼和蒙皮。",
+    "keywords": "模型导入 技术美术 绑定 材质 轴向 缩放 shader 3D 模型 武器挂点",
+    "number": 11,
+    "category": "游戏制作",
+    "symbol": "cube.transparent.fill",
+    "tip": "模型一导入就变形时先看这里。仅在某个动作里穿模，建议再看「调校角色动作」。",
+    "related": [
+      "game-animation-pipeline",
+      "game-technical-design"
+    ],
+    "suggestions": [
+      "检查导入后材质变暗的原因，逐项核对贴图、法线和色彩空间。",
+      "把这批模型统一到相同单位和朝向，列出导出前要检查的设置。"
+    ],
+    "exampleTitles": [
+      "排查角色导入",
+      "修复材质变暗",
+      "统一模型单位"
+    ]
+  },
+  "game-graphics": {
+    "title": "绘制像素角色",
+    "summary": "打磨单张游戏画面的轮廓、明暗、配色和像素细节。",
+    "example": "这个 24 像素的小角色缩小后认不出来，帮我改剪影、阴影和颜色。",
+    "keywords": "像素绘制 画角色 像素画 2D美术 游戏图形 pixel art Aseprite Krita 精灵",
+    "number": 12,
+    "category": "游戏制作",
+    "symbol": "square.grid.3x3.square",
+    "tip": "",
+    "related": [
+      "game-art-2d",
+      "game-art-direction"
+    ],
+    "suggestions": [
+      "为像素角色画四个方向的待机姿势，统一调色板和脚底基线。",
+      "把这张角色设定稿简化为 32×32 像素头像，保留发型和眼睛的特征。"
+    ],
+    "exampleTitles": [
+      "改进角色轮廓",
+      "绘制四向动作",
+      "简化角色设定"
+    ]
+  },
+  "game-animation-pipeline": {
+    "title": "调校角色动作",
+    "summary": "检查和修整走跑、挥剑等角色动画，解决滑步、穿模和动作衔接问题。",
+    "example": "角色挥剑时手握不住剑柄，帮我检查绑定和动作，标出需要调整的帧。",
+    "keywords": "角色动作 游戏动画 动作制作 连招 骨架 重定向 Blender Unreal 武器绑定",
+    "number": 13,
+    "category": "游戏制作",
+    "symbol": "figure.run",
+    "tip": "",
+    "related": [
+      "game-technical-art",
+      "game-combat-design"
+    ],
+    "suggestions": [
+      "修正跑步循环中的脚底打滑，让步幅与角色移动速度一致。",
+      "把这套攀爬动作适配到另一副骨架，检查手脚接触点和根节点位移。"
+    ],
+    "exampleTitles": [
+      "修正握剑姿势",
+      "消除跑步滑步",
+      "适配攀爬动作"
+    ]
+  },
+  "create-game-assets": {
+    "title": "批量制作游戏素材",
+    "summary": "按统一风格规划、制作或挑选一批游戏图片，检查尺寸、透明底和素材来源。",
+    "example": "做一套同风格的金币、钥匙和宝箱，分别导出透明背景图片并检查白边。",
+    "keywords": "成套素材 生成游戏素材 游戏图标 做图标 道具 纹理 透明PNG 批量 切图 版权",
+    "number": 14,
+    "category": "游戏制作",
+    "symbol": "shippingbox.fill",
+    "tip": "若只想生成一张软陶风格图标，可直接看「制作软萌 3D 图标」。",
+    "related": [
+      "game-art-2d",
+      "game-graphics"
+    ],
+    "suggestions": [
+      "按这份清单制作一套药剂瓶，统一视角，用瓶身轮廓区分用途。",
+      "检查整批道具的画布尺寸和命名，列出缺图、重名和透明边异常。"
+    ],
+    "exampleTitles": [
+      "统一道具风格",
+      "批量制作药剂",
+      "核对素材尺寸"
+    ]
+  },
+  "hig-app-icons": {
+    "title": "评审 App 主图标",
+    "summary": "按苹果设计规范评审主屏幕上的 App 图标，检查小尺寸辨识度和深浅色表现。",
+    "example": "看看这枚 App 图标，在 iPhone 和 Mac 上缩小后哪里会看不清？给我三条修改建议。",
+    "keywords": "应用图标 做图标 苹果图标 桌面图标 启动图标 iOS logo 品牌 图标设计 iPad 应用图标 设计规范 Icon Composer Liquid Glass",
+    "number": 15,
+    "category": "图标与排版",
+    "symbol": "app.fill",
+    "tip": "这项给出修改建议。要直接画功能图标，可以看「设计 SVG 矢量图标」或「制作 Kubai 动态图标」。",
+    "related": [
+      "soft-3d-icon-maker",
+      "icon-design"
+    ],
+    "suggestions": [
+      "对比这三个图标在主屏幕上的辨识度，指出小尺寸下会丢失的细节。",
+      "检查这枚图标的深色和着色版本，给出保持品牌轮廓的调整建议。"
+    ],
+    "exampleTitles": [
+      "检查图标辨识度",
+      "对比主屏效果",
+      "校验深色外观"
+    ]
+  },
+  "soft-3d-icon-maker": {
+    "title": "制作软萌 3D 图标",
+    "summary": "制作柔软、圆润、有立体感的透明底 PNG，适合引导页或贴纸。",
+    "example": "做一枚薄荷绿色的立体相机图标，像软陶玩具，透明背景，不带文字。",
+    "keywords": "3D 图标 做图标 图标设计 立体图标 黏土 软萌 卡通 3d图标 插画 可爱 素材",
+    "number": 16,
+    "category": "图标与排版",
+    "symbol": "cube.fill",
+    "tip": "适合立体插画和贴纸，输出为位图。想要可无损缩放的图标请看「设计 SVG 矢量图标」。",
+    "related": [
+      "hig-app-icons",
+      "kubai-icons"
+    ],
+    "suggestions": [
+      "按同一视角做一组耳机、话筒和音箱图标，统一光源和阴影。",
+      "把这枚平面日历图标改成圆润的 3D 风格，缩到 48 像素仍能看清日期。"
+    ],
+    "exampleTitles": [
+      "制作立体相机",
+      "统一成组图标",
+      "改造日历图标"
+    ]
+  },
+  "icon-design": {
+    "title": "设计 SVG 矢量图标",
+    "summary": "自定义一组 SVG 界面图标，统一网格、圆角、线宽和图文对齐。",
+    "example": "给工具栏画一套 24×24 的搜索、分享和收藏 SVG，统一线宽与圆角。",
+    "keywords": "矢量图标 做图标 图标设计 功能图标 线性图标 图标库 图标系统 自定义 描边 按钮 web",
+    "number": 17,
+    "category": "图标与排版",
+    "symbol": "pencil.and.outline",
+    "tip": "想直接套用现成的分层、双色、线性风格或加悬停动画，也可以选「制作 Kubai 动态图标」。",
+    "related": [
+      "kubai-icons",
+      "hig-typography-sf-symbols"
+    ],
+    "suggestions": [
+      "精简这个 SVG 的路径，保留可编辑分组，检查 16 像素下是否清晰。",
+      "给这组图标统一线宽、圆角和视觉重心，导出浅色与深色预览。"
+    ],
+    "exampleTitles": [
+      "绘制工具栏图标",
+      "精简矢量路径",
+      "统一线宽圆角"
+    ]
+  },
+  "hig-typography-sf-symbols": {
+    "title": "检查字体和系统图标",
+    "summary": "检查苹果界面的字号、字重、文字层级，以及 SF Symbols 和文字是否协调。",
+    "example": "看看这张设置页，指出标题太抢眼、图标太粗或放大字体后会挤压的地方。",
+    "keywords": "字体符号 苹果排版 iOS 字体设计 UI设计 界面设计 大字模式 动态字体 系统图标 设计规范 无障碍 Mac",
+    "number": 18,
+    "category": "图标与排版",
+    "symbol": "textformat",
+    "tip": "检查系统符号、字重和对齐用这项。主屏幕上的 App 图标看「评审 App 主图标」。",
+    "related": [
+      "hig-app-icons",
+      "swiftui-specialist"
+    ],
+    "suggestions": [
+      "为这组操作挑选语义准确的 SF Symbols，并标出低版本系统的替代项。",
+      "校对列表中英文、数字和图标的基线，给出字号和间距调整值。"
+    ],
+    "exampleTitles": [
+      "检查文字层级",
+      "选择系统符号",
+      "校对混合排版"
+    ]
+  },
+  "xctrace": {
+    "title": "查找卡顿原因",
+    "summary": "用 Instruments 录制和分析性能数据，找出卡顿、耗电或内存占用高的原因。",
+    "example": "列表滑动时掉帧，帮我录一次性能数据，找出最耗时的操作，再告诉我怎么验证修复。",
+    "keywords": "查卡顿 卡顿 性能 慢 帧率 掉帧 卡死 耗电 发热 闪退 CPU 内存泄漏 优化 trace 卡住 Mac iOS",
+    "number": 19,
+    "category": "苹果开发",
+    "symbol": "speedometer",
+    "tip": "需要可复现的工程和 Instruments 工具，或已有的性能记录文件。",
+    "related": [
+      "swiftui-specialist",
+      "device-interaction"
+    ],
+    "suggestions": [
+      "对比两次启动记录，找出主线程耗时增长最多的函数。",
+      "连续打开相册后内存一直升高，帮我分析已有的 Instruments 记录。"
+    ],
+    "exampleTitles": [
+      "定位列表掉帧",
+      "对比启动耗时",
+      "排查内存增长"
+    ]
+  },
+  "swiftui-whats-new-27": {
+    "title": "升级 SwiftUI 界面",
+    "summary": "迁移到新版 SwiftUI，处理升级后报错、拖动排序、工具栏和滑动操作。",
+    "example": "升级到 Xcode 27 后 @State 报错，帮我对照新版写法修复，保留旧系统兼容性。",
+    "keywords": "界面升级 SwiftUI27 新API 系统升级 iOS27 macOS27 编译失败 迁移 新功能",
+    "number": 20,
+    "category": "苹果开发",
+    "symbol": "arrow.up.square.fill",
+    "tip": "处理系统新版变化时用这项。日常写界面可直接看「编写 SwiftUI 界面」。",
+    "related": [
+      "swiftui-specialist",
+      "app-resizability"
+    ],
+    "suggestions": [
+      "检查项目里可替换的旧版 SwiftUI 写法，按最低系统版本列出迁移顺序。",
+      "用新版 SwiftUI 实现这段交互，给旧系统保留可编译的回退方案。"
+    ],
+    "exampleTitles": [
+      "解决升级报错",
+      "检查旧版写法",
+      "兼容旧系统"
+    ]
+  },
+  "swiftui-specialist": {
+    "title": "编写 SwiftUI 界面",
+    "summary": "用 SwiftUI 做苹果应用界面，处理状态刷新、列表、动画和数据绑定。",
+    "example": "用 SwiftUI 做一个能搜索和收藏的书单页，让 iPhone 和 Mac 都能用。",
+    "keywords": "写界面 做App 开发App UI设计 做界面 界面设计 写代码 iOS macOS iPad 苹果应用 状态管理 布局 性能 列表刷新 动效",
+    "number": 21,
+    "category": "苹果开发",
+    "symbol": "swift",
+    "tip": "涉及苹果多个平台。具体组件能否使用，还要看项目的最低系统版本。",
+    "related": [
+      "swiftui-whats-new-27",
+      "hig-typography-sf-symbols"
+    ],
+    "suggestions": [
+      "给这个详情页补上加载、空内容和失败重试三种状态。",
+      "把这个设置页的选择项接到本地偏好，重新打开窗口后恢复选择。"
+    ],
+    "exampleTitles": [
+      "搭建书单界面",
+      "补齐页面状态",
+      "保存设置选项"
+    ]
+  },
+  "modernize-tests": {
+    "title": "更新单元测试",
+    "summary": "把旧 XCTest 单元测试迁到 Swift Testing，合并重复用例，补测边界情况。",
+    "example": "把这组价格计算测试改成参数化测试，保留零元、折扣和退款的用例。",
+    "keywords": "单元测试 自动化测试 单测 测试代码 测试迁移 swift testing",
+    "number": 22,
+    "category": "苹果开发",
+    "symbol": "checkmark.seal.fill",
+    "tip": "适合验证函数和数据结果。想模拟用户点击界面，选「验证真机操作」。",
+    "related": [
+      "device-interaction",
+      "audit-xcode-security-settings"
+    ],
+    "suggestions": [
+      "把依赖固定等待时间的异步测试改成等待明确结果，排查偶发失败。",
+      "把这个 XCTest 文件迁移到 Swift Testing，保留测试前后的清理逻辑。"
+    ],
+    "exampleTitles": [
+      "参数化测试",
+      "修复异步等待",
+      "迁移已有测试"
+    ]
+  },
+  "device-interaction": {
+    "title": "验证真机操作",
+    "summary": "在可用的设备或模拟器里点击、滑动、截图，核实用户能否走完操作流程。",
+    "example": "在模拟器里新增一条笔记，再编辑并保存，重新打开后截图核对内容。",
+    "keywords": "真机测试 App测试 真机调试 iOS 测试界面 验证功能 自动化测试 点击 手表 交互测试",
+    "number": 23,
+    "category": "苹果开发",
+    "symbol": "iphone.gen3",
+    "tip": "需要可操作的设备或模拟器及相应工具。想测某段计算是否正确，用「更新单元测试」。",
+    "related": [
+      "modernize-tests",
+      "xctrace"
+    ],
+    "suggestions": [
+      "在连接的测试设备上验证横竖屏切换，记录哪些按钮被遮挡。",
+      "走一遍搜索、清空、返回的操作，逐步记录页面状态和异常。"
+    ],
+    "exampleTitles": [
+      "验证保存流程",
+      "检查屏幕旋转",
+      "回放搜索流程"
+    ]
+  },
+  "building-document-based-swiftui-applications": {
+    "title": "开发文档类应用",
+    "summary": "做能打开、编辑、保存和导出文件的 SwiftUI 应用，或迁移旧的文档读写逻辑。",
+    "example": "帮我给 Mac 文本编辑器加入打开和自动保存，检查关闭再打开后内容是否还在。",
+    "keywords": "文档应用 文件管理 读写 文稿 导出文档 DocumentGroup macOS iPadOS iOS visionOS",
+    "number": 24,
+    "category": "苹果开发",
+    "symbol": "doc.text.fill",
+    "tip": "这里讲的是开发能编辑文件的 App。如果只想写一份文档，直接告诉 Codex 你要写什么。",
+    "related": [
+      "swiftui-specialist",
+      "swiftui-whats-new-27"
+    ],
+    "suggestions": [
+      "给文档增加自定义扩展名，验证从访达双击和拖入窗口都能打开。",
+      "检查两个文档窗口同时编辑时的状态隔离，补上撤销和恢复操作。"
+    ],
+    "exampleTitles": [
+      "管理文档窗口",
+      "注册文件类型",
+      "验证多窗口编辑"
+    ]
+  },
+  "audit-xcode-security-settings": {
+    "title": "检查 Xcode 安全设置",
+    "summary": "检查 Xcode 工程的编译警告、静态分析和安全设置，找出值得开启的选项。",
+    "example": "先只读检查这个项目的构建设置，列出建议开启的安全检查和兼容性影响。",
+    "keywords": "安全设置 安全检查 编译器 项目设置 构建配置 代码审计 安全加固",
+    "number": 25,
+    "category": "苹果开发",
+    "symbol": "lock.shield.fill",
+    "tip": "",
+    "related": [
+      "adopt-c-bounds-safety",
+      "modernize-tests"
+    ],
+    "suggestions": [
+      "对比 Debug 和 Release 的权限配置，标出发布版本里多余的能力。",
+      "核对各个构建目标的编译保护设置，给出能逐项验证的修改清单。"
+    ],
+    "exampleTitles": [
+      "检查构建设置",
+      "比较构建配置",
+      "核对编译选项"
+    ]
+  },
+  "app-resizability": {
+    "title": "适配分屏和窗口",
+    "summary": "检查 iPhone 和 iPad 的 UIKit 界面在分屏、旋转或缩放窗口时会不会挤坏。",
+    "example": "这个 iPad 页面一分屏底部按钮就消失，帮我查安全区域和窗口尺寸的处理。",
+    "keywords": "窗口适配 横屏 竖屏 多窗口 自适应 屏幕适配 iOS iPadOS 布局错位 台前调度 界面适配",
+    "number": 26,
+    "category": "苹果开发",
+    "symbol": "arrow.up.left.and.arrow.down.right",
+    "tip": "侧重 iPhone 和 iPad 的 UIKit 项目。原生 Mac 的 SwiftUI 界面可先看「编写 SwiftUI 界面」。",
+    "related": [
+      "swiftui-specialist",
+      "swiftui-whats-new-27"
+    ],
+    "suggestions": [
+      "设置 Mac 窗口的最小宽度，避免缩小时侧栏或保存按钮被裁切。",
+      "在三种窗口宽度下测试这个网格，空间不足时自动减少列数。"
+    ],
+    "exampleTitles": [
+      "适配分屏",
+      "设置最小尺寸",
+      "检查多种宽度"
+    ]
+  },
+  "app-intents-whats-new-27": {
+    "title": "升级已有快捷指令",
+    "summary": "把已有的 App Intents 改成新版写法，处理前后台切换、撤销和新系统兼容。",
+    "example": "把已有快捷指令迁到新版执行模式，说明旧版 iOS 还需要保留哪些代码。",
+    "keywords": "指令升级 Siri 快捷指令升级 iOS26 iOS27 执行模式 AppIntents 迁移 新API Spotlight",
+    "number": 27,
+    "category": "苹果开发",
+    "symbol": "square.stack.3d.up.fill",
+    "tip": "首次接入快捷指令，先看「接入 Siri 和快捷指令」。已有实现需要跟进新版系统时，再用这项。",
+    "related": [
+      "app-intents-specialist",
+      "swiftui-whats-new-27"
+    ],
+    "suggestions": [
+      "检查升级后旧快捷指令的参数兼容性，列出需要保留的标识。",
+      "用新系统可用的能力改进这个动作的返回结果，并写出升级前后的测试步骤。"
+    ],
+    "exampleTitles": [
+      "迁移快捷指令",
+      "检查旧指令",
+      "改进现有操作"
+    ]
+  },
+  "app-intents-specialist": {
+    "title": "接入 Siri 和快捷指令",
+    "summary": "把应用里的操作接入 Siri、快捷指令和系统搜索，让用户在应用外也能使用。",
+    "example": "给记账 App 加一个用 Siri 快速记一笔的动作，金额和分类都能传入。",
+    "keywords": "快捷指令 系统集成 Siri 语音助手 快捷指令 Spotlight 搜索 AppIntents 小组件 苹果",
+    "number": 28,
+    "category": "苹果开发",
+    "symbol": "command",
+    "tip": "",
+    "related": [
+      "app-intents-whats-new-27",
+      "swiftui-specialist"
+    ],
+    "suggestions": [
+      "让用户能在快捷指令中按项目名称查找任务，处理重名和无结果的情况。",
+      "为「打开最近文档」设计两句自然的 Siri 调用语，并补上无文档时的提示。"
+    ],
+    "exampleTitles": [
+      "添加记账指令",
+      "查询应用数据",
+      "打开最近文档"
+    ]
+  },
+  "adopt-c-bounds-safety": {
+    "title": "排查 C 指针越界",
+    "summary": "给 C 语言代码标明缓冲区长度，让编译器或运行时更早发现越界读写。",
+    "example": "检查这段 C 代码里数组长度和指针的关系，示范怎样给一个函数加边界标注。",
+    "keywords": "指针越界 C语言 内存安全 越界访问 指针安全 数组越界 bounds safety",
+    "number": 29,
+    "category": "苹果开发",
+    "symbol": "memorychip.fill",
+    "tip": "",
+    "related": [
+      "audit-xcode-security-settings",
+      "modernize-tests"
+    ],
+    "suggestions": [
+      "给这组跨文件调用的指针参数补齐长度标注，检查调用方是否一致。",
+      "从最小模块开始启用边界检查，逐条说明编译诊断和修复办法。"
+    ],
+    "exampleTitles": [
+      "检查数组边界",
+      "标注指针范围",
+      "分步启用检查"
+    ]
+  },
+  "sketch-design-from-reference": {
+    "title": "截图转 Sketch 设计稿",
+    "summary": "从截图、网页或现有代码出发，在 Sketch 中重建可编辑的界面和图层。",
+    "example": "把我给的设置页截图还原成 Sketch 画板，文字保持可编辑，重复的行做成组件。",
+    "keywords": "还原设计 截图转设计稿 临摹 照着做 参考图 还原界面 UI设计 网页转Sketch 设计还原 复刻",
+    "number": 30,
+    "category": "Sketch",
+    "symbol": "photo.on.rectangle.angled",
+    "tip": "需要连接 Sketch 和相应工具。若已经有设计稿，需要生成可运行的界面，请看「Sketch 设计稿转代码」。",
+    "related": [
+      "sketch-design-to-code",
+      "swiftui-specialist"
+    ],
+    "suggestions": [
+      "把这张网页截图拆成 Sketch 图层，导航、卡片和按钮分别建成组件。",
+      "对照参考图校正当前画板的字号、圆角和间距，列出改动前后的数值。"
+    ],
+    "exampleTitles": [
+      "还原设置页",
+      "拆分网页图层",
+      "校正画板细节"
+    ]
+  },
+  "sketch-design-to-code": {
+    "title": "Sketch 设计稿转代码",
+    "summary": "从已有 Sketch 画板出发，按项目写成 SwiftUI 或网页代码，再与原稿比对。",
+    "example": "把选中的 Sketch 登录页写成 SwiftUI，复用项目组件，再对比实际界面和原稿的间距。",
+    "keywords": "设计转码 设计稿转代码 切图 生成代码 界面还原 设计转代码 React Tailwind Kotlin 前端 开发",
+    "number": 31,
+    "category": "Sketch",
+    "symbol": "rectangle.and.pencil.and.ellipsis",
+    "tip": "需要可读取的 Sketch 文件和相应工具。若起点是一张截图，请先看「截图转 Sketch 设计稿」。",
+    "related": [
+      "sketch-design-from-reference",
+      "swiftui-specialist"
+    ],
+    "suggestions": [
+      "按选中的 Sketch 卡片生成可复用的前端组件，标题较长时允许换行。",
+      "检查实现截图与 Sketch 原稿的差异，先修复影响布局的偏差。"
+    ],
+    "exampleTitles": [
+      "实现选中画板",
+      "复用项目组件",
+      "对比实现效果"
+    ]
+  },
+  "stringers": {
+    "title": "规划定价和上架",
+    "summary": "研究竞品、定价、订阅页、商店截图和审核问题，帮助独立 App 找到用户。",
+    "example": "我的记账 App 准备上架，帮我给前三张商店截图安排卖点，并检查订阅页是否容易误解。",
+    "keywords": "产品上架 做App 产品设计 UI设计 增长 盈利 收费 定价 付费墙 商业化 选题 营销 ASO AppStore 拒审 审核 推广 上线 下载量",
+    "number": 32,
+    "category": "产品与上架",
+    "symbol": "chart.line.uptrend.xyaxis",
+    "tip": "市场实时数据可能需要另行连接 Stringers 服务。分析已有截图或文案时，可以直接提供材料。",
+    "related": [
+      "hig-app-icons",
+      "device-interaction"
+    ],
+    "suggestions": [
+      "根据这份用户访谈，比较一次买断和按月订阅两种定价的适用场景。",
+      "把这版功能整理成商店更新说明，第一句话写清用户能获得什么。"
+    ],
+    "exampleTitles": [
+      "规划应用定价",
+      "比较付费方案",
+      "撰写更新说明"
+    ]
+  },
+  "kubai-icons": {
+    "title": "制作 Kubai 动态图标",
+    "summary": "按 Kubai 风格做成套功能图标，可选分层、双色、线性，支持悬停动效或静态 SVG。",
+    "example": "做一组双色的文件夹、书签和回收站图标，悬停时轻微动起来，再给静态 SVG 版。",
+    "keywords": "动态图标 做图标 图标设计 动画图标 鼠标悬停 双色图标 线性图标 图标库 系列图标 功能图标 hover kubai-line kubai-duotone",
+    "number": 33,
+    "category": "图标与排版",
+    "symbol": "square.3.layers.3d",
+    "tip": "还包含 kubai-line 和 kubai-duotone 两个子技能，分别提供线性和双色风格。",
+    "related": [
+      "icon-design",
+      "soft-3d-icon-maker"
+    ],
+    "suggestions": [
+      "把这组侧栏操作换成 Kubai 图标，统一尺寸并保留选中状态。",
+      "给刷新和保存图标加轻量反馈，系统开启减弱动态效果时使用静态版本。"
+    ],
+    "exampleTitles": [
+      "绘制双色图标",
+      "替换侧栏图标",
+      "添加操作反馈"
+    ]
+  },
+  "create-statusline": {
+    "title": "终端状态栏",
+    "summary": "给 Codex 命令行添加状态栏，展示当前项目或工具状态。",
+    "example": "给我的 Codex 终端加一个状态栏，显示当前项目、Git 分支和工作目录。",
+    "keywords": "",
+    "symbol": "terminal",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把终端状态栏精简到一行，窄窗口优先显示分支和剩余上下文。",
+      "检查当前状态栏，把重复信息去掉，保留模型名和工作目录。"
+    ],
+    "exampleTitles": [
+      "配置状态栏",
+      "精简显示内容",
+      "检查重复信息"
+    ]
+  },
+  "imagegen": {
+    "title": "生成与编辑图片",
+    "summary": "按文字描述画图，或修改参考图的背景、构图和风格。",
+    "example": "给我的旅行笔记做一张横版封面，用水彩画出海边小镇，右上角留出标题空间。",
+    "keywords": "",
+    "symbol": "photo.on.rectangle.angled",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "保留原图主体和光线，把这张产品照扩成适合网站首页的宽幅图片。",
+      "用同一套低饱和色画三张配套插画，分别表现搜索、收藏和分享。"
+    ],
+    "exampleTitles": [
+      "制作旅行封面",
+      "修改图片背景",
+      "统一组图配色"
+    ]
+  },
+  "match-settings-to-the-task": {
+    "title": "调整 Codex 设置",
+    "summary": "按任务需求查看和调整 Codex 的工作设置。",
+    "example": "帮我检查当前 Codex 设置，说明长时间编程任务可以调整哪些选项，先不要修改。",
+    "keywords": "",
+    "symbol": "slider.horizontal.3",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "帮我为这个仓库选一套适合日常代码审查的配置，说明每项选择的原因。",
+      "检查用户设置和项目设置中重复的条目，列出最终生效的值。"
+    ],
+    "exampleTitles": [
+      "检查当前配置",
+      "选择仓库设置",
+      "排查配置冲突"
+    ]
+  },
+  "openai-docs": {
+    "title": "查 OpenAI 文档",
+    "summary": "查询 OpenAI 官方资料，了解 API 接入和 Codex 使用方法。",
+    "example": "查阅官方文档，给我一个用 Swift 发送首次 OpenAI API 请求的最小示例。",
+    "keywords": "",
+    "symbol": "books.vertical.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "查官方文档，说明怎样把现有的文本请求改为流式输出，并附上链接。",
+      "根据这段 API 报错查官方说明，给我一个最小可运行的修复示例。"
+    ],
+    "exampleTitles": [
+      "查找官方示例",
+      "查询集成方法",
+      "排查接口报错"
+    ]
+  },
+  "review-agent": {
+    "title": "代码审查",
+    "summary": "只读检查代码变更，定位可能引发故障的地方并给出依据。",
+    "example": "帮我检查当前未提交的改动，按严重程度列出可复现的问题和对应代码位置。",
+    "keywords": "",
+    "symbol": "text.magnifyingglass",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "审查这个合并请求，重点检查数据迁移对旧用户的影响，附上文件和行号。",
+      "看看这次修复遗漏了哪些边界情况，为每个问题写一条能复现的测试。"
+    ],
+    "exampleTitles": [
+      "检查本地改动",
+      "审阅合并请求",
+      "查找测试遗漏"
+    ]
+  },
+  "skill-creator": {
+    "title": "创建或改进技能",
+    "summary": "把经常重复的操作写成可复用的技能，也能修改已有技能说明。",
+    "example": "把我每周整理客户反馈的流程写成一个技能，加上输入示例和验收条件。",
+    "keywords": "",
+    "symbol": "hammer.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "帮我精简这个技能的触发说明，并准备五句应该触发和不该触发的测试请求。",
+      "把这份操作手册拆成技能说明、参考资料和可复用的脚本。"
+    ],
+    "exampleTitles": [
+      "整理日常流程",
+      "优化触发条件",
+      "拆解操作手册"
+    ]
+  },
+  "skill-installer": {
+    "title": "安装新技能",
+    "summary": "从技能目录或指定的 GitHub 仓库安装技能。",
+    "example": "帮我列出可安装的设计类技能，标明哪些已经装过，先不重复安装。",
+    "keywords": "",
+    "symbol": "arrow.down.circle.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "从我给的仓库路径安装指定技能，保留同目录里的其他技能。",
+      "核对这个技能的安装位置和目录结构，帮我找出它没有出现在列表里的原因。"
+    ],
+    "exampleTitles": [
+      "查找可用技能",
+      "安装指定技能",
+      "核对安装位置"
+    ]
+  },
+  "visualize": {
+    "title": "交互可视化",
+    "summary": "把数据、流程和概念做成对话中能查看、操作的图表。",
+    "example": "把我提供的每月下载量和转化率做成交互图表，让我能按月份查看详情。",
+    "keywords": "",
+    "symbol": "chart.bar.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "做一个滑块演示，让我能直观看到利率和年限怎样影响每月还款额。",
+      "把这份流程画成可点击的示意图，点每一步展开对应输入和结果。"
+    ],
+    "exampleTitles": [
+      "对比月度数据",
+      "演示参数变化",
+      "制作交互流程图"
+    ]
+  },
+  "plan": {
+    "title": "制定工作计划",
+    "summary": "梳理需求、明确取舍，并把复杂任务拆解成可执行的步骤。",
+    "example": "我要做一个离线记账应用，先帮我拆成三次迭代，写明每次如何验收。",
+    "keywords": "",
+    "symbol": "list.bullet.clipboard",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "为旧项目迁移到新数据库排出实施顺序，标明验证点和回退办法。",
+      "把这份需求拆成一周能完成的任务，标出依赖关系和待确认的问题。"
+    ],
+    "exampleTitles": [
+      "规划记账应用",
+      "安排数据迁移",
+      "拆分一周任务"
+    ]
+  },
+  "generate-audio": {
+    "title": "生成声音与配音",
+    "summary": "制作音效、环境声、原创配乐和语音旁白。",
+    "example": "生成一段 2 秒的轻柔提示音，适合 Mac 应用保存成功时播放。",
+    "keywords": "",
+    "symbol": "waveform",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给这段产品介绍配一版自然的中文旁白，在段落之间留出停顿。",
+      "生成一段安静的咖啡馆环境声，保留杯碟轻响，避免清晰的人声。"
+    ],
+    "exampleTitles": [
+      "制作提示音",
+      "生成产品配音",
+      "营造咖啡馆氛围"
+    ]
+  },
+  "ios-app-intents": {
+    "title": "接入 iOS 系统操作",
+    "summary": "将应用动作接入 Siri 和快捷指令，在应用外使用常用功能。",
+    "example": "给我的待办应用加一个快捷指令，让用户用一句话创建任务。",
+    "keywords": "",
+    "symbol": "command",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把「开始专注」接入系统快捷操作，允许选择时长并返回结束时间。",
+      "让系统操作能查找应用中的笔记，选中后直接打开对应详情。"
+    ],
+    "exampleTitles": [
+      "添加待办操作",
+      "接入专注模式",
+      "查找应用数据"
+    ]
+  },
+  "ios-debugger-agent": {
+    "title": "模拟器运行调试",
+    "summary": "编译并运行 iOS 项目，在模拟器里查看界面和调试日志。",
+    "example": "在模拟器中运行当前项目，复现登录后白屏的问题，结合日志查出原因。",
+    "keywords": "",
+    "symbol": "ladybug.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给这次点击崩溃加断点，复现后检查调用栈和当前页面状态。",
+      "在模拟器里验证修改后的导航流程，保存每个关键页面的截图。"
+    ],
+    "exampleTitles": [
+      "运行当前项目",
+      "调试点击崩溃",
+      "验证修复结果"
+    ]
+  },
+  "ios-ettrace-performance": {
+    "title": "分析启动耗时",
+    "summary": "采集并解读 iOS 模拟器的 ETTrace 数据，排查启动慢和延迟。",
+    "example": "对比最近两个版本的冷启动耗时，找出最耗时的初始化步骤。",
+    "keywords": "",
+    "symbol": "stopwatch.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "分析这份启动跟踪文件，分开统计框架加载和首页初始化耗时。",
+      "找出首屏出现前能推迟执行的工作，给出修改后复测的步骤。"
+    ],
+    "exampleTitles": [
+      "对比冷启动",
+      "拆解加载耗时",
+      "延后非必要工作"
+    ]
+  },
+  "ios-memgraph-leaks": {
+    "title": "排查内存泄漏",
+    "summary": "分析 iOS 内存图中的泄漏、循环引用和未释放的对象。",
+    "example": "连续打开和关闭详情页五次，检查控制器有没有被正常释放。",
+    "keywords": "",
+    "symbol": "memorychip.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "分析这份内存图，沿引用链找出是谁一直持有已关闭的播放器。",
+      "对比修改前后的内存快照，检查重复进入相册时对象数量是否恢复。"
+    ],
+    "exampleTitles": [
+      "重现内存增长",
+      "追踪引用关系",
+      "比较内存快照"
+    ]
+  },
+  "ios-simulator-browser": {
+    "title": "预览 iOS 模拟器",
+    "summary": "在 Codex 浏览器里查看模拟器画面和 SwiftUI 预览。",
+    "example": "打开当前项目的模拟器预览，让我查看首页在小屏幕上的显示效果。",
+    "keywords": "",
+    "symbol": "iphone.gen3",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "在两种尺寸的模拟器上打开这个页面，并排检查标题和底部操作区。",
+      "切换到深色外观并预览设置页，标出看不清的图标和文字。"
+    ],
+    "exampleTitles": [
+      "打开项目预览",
+      "对比屏幕尺寸",
+      "预览深色外观"
+    ]
+  },
+  "swiftui-liquid-glass": {
+    "title": "液态玻璃界面",
+    "summary": "在 SwiftUI 中设计和检查 Liquid Glass 工具栏、按钮和过渡效果。",
+    "example": "帮我把播放器底部控制栏改成原生液态玻璃效果，注意深色模式下的可读性。",
+    "keywords": "",
+    "symbol": "drop.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "检查这组玻璃按钮在浅色照片上的可读性，照顾降低透明度的设置。",
+      "让悬浮操作按钮展开为一组玻璃控件，旧系统保留普通材质。"
+    ],
+    "exampleTitles": [
+      "改造播放控件",
+      "检查按钮对比度",
+      "展开悬浮操作"
+    ]
+  },
+  "swiftui-performance-audit": {
+    "title": "检查界面性能",
+    "summary": "从 SwiftUI 代码定位卡顿、重复刷新和布局开销。",
+    "example": "检查 SwiftUI 消息列表的滚动卡顿，找出不必要的视图刷新。",
+    "keywords": "",
+    "symbol": "speedometer",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "分析输入搜索词时哪些视图反复刷新，缩小状态变化的影响范围。",
+      "检查这个图片网格的解码和布局开销，给出能用 Instruments 验证的改进。"
+    ],
+    "exampleTitles": [
+      "排查列表卡顿",
+      "分析重复更新",
+      "检查图片加载"
+    ]
+  },
+  "swiftui-ui-patterns": {
+    "title": "SwiftUI 组件设计",
+    "summary": "规划原生导航、列表、搜索、表单和弹窗的界面结构。",
+    "example": "用 SwiftUI 设计带侧边栏、搜索和详情的原生文件管理界面。",
+    "keywords": "",
+    "symbol": "rectangle.3.group.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这个筛选器做成可复用组件，支持单选、多选和清空。",
+      "设计编辑表单的弹出和关闭流程，处理未保存的改动及键盘焦点。"
+    ],
+    "exampleTitles": [
+      "规划组件结构",
+      "复用筛选器",
+      "设计表单交互"
+    ]
+  },
+  "swiftui-view-refactor": {
+    "title": "重构 SwiftUI 视图",
+    "summary": "拆分复杂视图，整理状态传递、依赖和组件职责。",
+    "example": "帮我拆分这个过长的 SwiftUI 视图，保证状态和用户操作不变。",
+    "keywords": "",
+    "symbol": "square.split.2x2.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把网络请求移出视图主体，保留加载、失败和重试的交互。",
+      "检查父子视图之间的重复状态，整理为单一数据来源并更新预览。"
+    ],
+    "exampleTitles": [
+      "拆分复杂视图",
+      "分离数据请求",
+      "排查重复状态"
+    ]
+  },
+  "figma-3d-transforms": {
+    "title": "Figma 立体变换",
+    "summary": "给图层调整三维旋转、透视、等距投影和景深。",
+    "example": "把选中的三张卡片排成立体阶梯，统一透视方向和间距。",
+    "keywords": "",
+    "symbol": "cube.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给产品包装做一个轻微侧转的展示角度，保持正面文字清晰。",
+      "调整这组悬浮窗口的前后层次，保持相同的消失点和投影方向。"
+    ],
+    "exampleTitles": [
+      "排列立体卡片",
+      "调整包装透视",
+      "调整窗口层次"
+    ]
+  },
+  "figma-add-prototyping": {
+    "title": "Figma 交互原型",
+    "summary": "在画板间连接点击、跳转、浮层和过渡交互。",
+    "example": "串联登录、验证码和首页三个画板，加上返回和错误提示交互。",
+    "keywords": "",
+    "symbol": "cursorarrow.click.2",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给筛选抽屉加入打开、选项切换和清空后的原型交互。",
+      "检查这条购买路径中的断链，补上付款取消后返回购物车的操作。"
+    ],
+    "exampleTitles": [
+      "连接登录流程",
+      "设计筛选交互",
+      "检查购买路径"
+    ]
+  },
+  "figma-code-connect": {
+    "title": "关联设计与代码组件",
+    "summary": "把 Figma 组件关联到项目中的实现和用法示例。",
+    "example": "把 Figma 按钮组件关联到项目里的 Button，映射尺寸和禁用状态。",
+    "keywords": "",
+    "symbol": "link",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "将设计中的尺寸和禁用状态映射到代码属性，给出对应的调用示例。",
+      "核对已关联的组件，找出重命名后失效的属性和示例。"
+    ],
+    "exampleTitles": [
+      "关联按钮组件",
+      "映射组件状态",
+      "校对组件差异"
+    ]
+  },
+  "figma-code-workflows": {
+    "title": "代码导入 Figma",
+    "summary": "把网页或已有工程中的界面转为可编辑的设计。",
+    "example": "把本地项目的登录页导入 Figma，保留可编辑文字和按钮图层。",
+    "keywords": "",
+    "symbol": "chevron.left.forwardslash.chevron.right",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "将本地页面的桌面版和手机版导入同一设计文件，分开命名画板。",
+      "从正在运行的原型中提取设置页，保留现有的字体和层级。"
+    ],
+    "exampleTitles": [
+      "导入登录页面",
+      "对比多端布局",
+      "提取原型界面"
+    ]
+  },
+  "figma-create-new-file": {
+    "title": "新建 Figma 文件",
+    "summary": "创建新的设计文件、白板或演示文稿。",
+    "example": "新建一个移动端设计文件，分为组件、首页和设置页三个页面。",
+    "keywords": "",
+    "symbol": "doc.badge.plus",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "为新产品建立 Figma 文件，按用户流程、组件和交付说明安排页面。",
+      "建一个适合团队评审的初稿文件，包含封面和两张并排的方案画板。"
+    ],
+    "exampleTitles": [
+      "新建移动端文件",
+      "规划项目结构",
+      "准备评审初稿"
+    ]
+  },
+  "figma-design-to-code": {
+    "title": "Figma 设计稿转代码",
+    "summary": "读取设计稿、组件和资源，按原稿实现项目界面。",
+    "example": "把选中的 Figma 设计稿实现成项目中的组件，对照原图检查间距。",
+    "keywords": "",
+    "symbol": "chevron.left.forwardslash.chevron.right",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "复用项目现有组件实现这个导航栏，补全悬停、选中和禁用状态。",
+      "根据设计稿实现自适应双栏布局，用长标题和窄窗口验证排版。"
+    ],
+    "exampleTitles": [
+      "实现设计组件",
+      "复用导航组件",
+      "适配双栏布局"
+    ]
+  },
+  "figma-generate-design": {
+    "title": "生成 Figma 设计稿",
+    "summary": "把产品描述或页面需求转成 Figma 界面图层。",
+    "example": "帮我画一个播客播放器首页，包括继续播放、我的订阅和推荐节目。",
+    "keywords": "",
+    "symbol": "rectangle.3.group.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给这款记账应用设计一个月度概览，突出结余和支出分类。",
+      "沿用现有设计系统，为搜索页补齐首次打开、无结果和加载失败三个画面。"
+    ],
+    "exampleTitles": [
+      "绘制播放器首页",
+      "设计记账应用",
+      "复用设计系统"
+    ]
+  },
+  "figma-generate-diagram": {
+    "title": "绘制流程图",
+    "summary": "把流程、关系或系统架构绘制成图表。",
+    "example": "画出用户从注册到首次购买的流程，包含邮箱验证失败和重新发送的分支。",
+    "keywords": "",
+    "symbol": "point.3.connected.trianglepath.dotted",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把订单审批流程画成泳道图，标清申请人、主管和财务各自的操作。",
+      "根据这份接口说明画时序图，标出超时、重试和最终失败的路径。"
+    ],
+    "exampleTitles": [
+      "绘制注册流程",
+      "梳理审批职责",
+      "生成接口时序图"
+    ]
+  },
+  "figma-generate-library": {
+    "title": "生成组件库",
+    "summary": "从产品代码和界面规范整理可复用的设计系统。",
+    "example": "根据项目里的颜色、字体和按钮，建立一套可复用的 Figma 组件库。",
+    "keywords": "",
+    "symbol": "square.grid.2x2.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给表单组件补齐默认、聚焦、错误和禁用变体，统一命名。",
+      "将重复的颜色和间距整理为变量，分别配置浅色和深色模式。"
+    ],
+    "exampleTitles": [
+      "建立设计规范",
+      "补全表单状态",
+      "提取通用样式"
+    ]
+  },
+  "figma-generative-plugins": {
+    "title": "生成式设计插件",
+    "summary": "创建或调整 Figma 中的生成式插件与参数。",
+    "example": "制作一个能调节密度和颜色的波点图案生成插件。",
+    "keywords": "",
+    "symbol": "puzzlepiece.extension.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "做一个随机排列几何图案的插件，支持固定随机种子，方便复现。",
+      "给这套生成图形增加尺寸和旋转参数，保留原画板并输出到新图层。"
+    ],
+    "exampleTitles": [
+      "设计可调图案",
+      "生成几何构图",
+      "增加尺寸选项"
+    ]
+  },
+  "figma-implement-motion": {
+    "title": "实现设计动效",
+    "summary": "把 Figma 里的交互动效转成可运行的代码。",
+    "example": "把设计稿里的卡片展开动效实现成代码，保留弹簧和淡入节奏。",
+    "keywords": "",
+    "symbol": "play.rectangle.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "将原型中的抽屉动效写成可复用组件，拖动中途松手时平滑归位。",
+      "对照设计稿实现按钮的按下、加载和完成动效，提供减弱动态效果版本。"
+    ],
+    "exampleTitles": [
+      "实现卡片展开",
+      "还原抽屉动效",
+      "补齐按钮反馈"
+    ]
+  },
+  "figma-shaders": {
+    "title": "Figma 着色效果",
+    "summary": "制作渐变、纹理和实时着色器视觉效果。",
+    "example": "给选中的背景制作柔和的流动渐变，支持调节色彩和速度。",
+    "keywords": "",
+    "symbol": "circle.hexagongrid.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "为封面加入细颗粒噪点，保留标题区域的清晰度。",
+      "做一个能调节波纹幅度和折射强度的玻璃背景，预览两档参数。"
+    ],
+    "exampleTitles": [
+      "设计背景效果",
+      "添加颗粒质感",
+      "调节波纹效果"
+    ]
+  },
+  "figma-spec": {
+    "title": "设计交付标注",
+    "summary": "整理界面尺寸、间距、状态及开发说明。",
+    "example": "给结算页整理开发标注，写明字号、间距、控件状态和空状态。",
+    "keywords": "",
+    "symbol": "ruler.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "标注列表在窄屏、长文本和空数据时的布局规则。",
+      "整理这套按钮的开发交付说明，列出每种变体对应的颜色和尺寸变量。"
+    ],
+    "exampleTitles": [
+      "标注结算页面",
+      "说明布局边界",
+      "编写按钮规范"
+    ]
+  },
+  "figma-swiftui": {
+    "title": "Figma 与 SwiftUI",
+    "summary": "在 Figma 和 SwiftUI 之间转换界面与设计组件。",
+    "example": "对比 Figma 登录页和现有 SwiftUI 实现，找出布局和颜色差异。",
+    "keywords": "",
+    "symbol": "swift",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这个 Figma 卡片映射成 SwiftUI 组件，用预览验证不同字号。",
+      "提取设计稿里的颜色与间距，优先对应项目已有的 SwiftUI 样式。"
+    ],
+    "exampleTitles": [
+      "对比登录页面",
+      "实现卡片组件",
+      "提取设计样式"
+    ]
+  },
+  "figma-use": {
+    "title": "编辑 Figma 图层",
+    "summary": "在设计文件中创建、调整和检查图层、文字及组件。",
+    "example": "将当前页面的按钮统一成高度 44 的组件，保留不同按钮文案。",
+    "keywords": "",
+    "symbol": "square.on.square",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给选中的卡片加自动布局，内容增加时让高度随文字撑开。",
+      "按用途整理并重命名这些图层，保留组件实例和现有交互。"
+    ],
+    "exampleTitles": [
+      "统一按钮组件",
+      "添加自动布局",
+      "整理图层命名"
+    ]
+  },
+  "figma-use-figjam": {
+    "title": "FigJam 白板",
+    "summary": "在协作白板上整理便签、流程和想法。",
+    "example": "把这些访谈记录做成 FigJam 便签，按用户遇到的问题分组。",
+    "keywords": "",
+    "symbol": "rectangle.on.rectangle",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "用白板搭一个回顾会模板，分为做得好、可改进和下次行动三栏。",
+      "把这份用户旅程按时间排列，标出痛点和需要验证的假设。"
+    ],
+    "exampleTitles": [
+      "整理访谈便签",
+      "搭建回顾模板",
+      "梳理用户旅程"
+    ]
+  },
+  "figma-use-motion": {
+    "title": "Figma 动画时间线",
+    "summary": "制作或编辑 Figma Motion 里的动画和关键帧。",
+    "example": "给选中图标制作 1 秒的淡入和缩放动画。",
+    "keywords": "",
+    "symbol": "film.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "为三张卡片设置依次出现的关键帧，间隔 100 毫秒，最后同时停稳。",
+      "检查这段循环动画的首尾帧，消除重新播放时的位置跳动。"
+    ],
+    "exampleTitles": [
+      "制作图标入场",
+      "编排卡片动效",
+      "修复循环跳帧"
+    ]
+  },
+  "figma-use-slides": {
+    "title": "Figma 幻灯片",
+    "summary": "在 Figma Slides 里创建并编辑演示文稿。",
+    "example": "把这份调研摘要整理为 6 页 Figma Slides，结尾列出三条建议。",
+    "keywords": "",
+    "symbol": "rectangle.on.rectangle.angled",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "沿用当前幻灯片的版式，加一页展示两个设计方案的差异。",
+      "把这页密集的文字拆成三页，每页保留一个结论和一张配图。"
+    ],
+    "exampleTitles": [
+      "整理调研摘要",
+      "延续现有版式",
+      "拆分密集文字"
+    ]
+  },
+  "figma-weave-workflows": {
+    "title": "Figma Weave 工作流",
+    "summary": "搭建和调整素材生成及处理流程。",
+    "example": "建一个将产品图依次裁切、换背景和输出三种尺寸的工作流。",
+    "keywords": "",
+    "symbol": "arrow.triangle.branch",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给现有流程增加两种不同光照的分支，用同一张产品图比较输出。",
+      "检查每个节点的输入输出，找出导致最后一步分辨率下降的环节。"
+    ],
+    "exampleTitles": [
+      "串联修图流程",
+      "增加光照分支",
+      "检查节点衔接"
+    ]
+  },
+  "google-docs": {
+    "title": "谷歌文档",
+    "summary": "新建和编辑 Google Docs 文档，整理文字和段落。",
+    "example": "把这份会议记录整理为 Google 文档，分为结论、负责人和截止日期。",
+    "keywords": "",
+    "symbol": "doc.text.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这份草稿里的重复段落合并，统一标题层级，保留原文链接。",
+      "根据附件起草一页项目简报，把未核实的数据单独列出。"
+    ],
+    "exampleTitles": [
+      "整理会议记录",
+      "合并重复段落",
+      "起草项目简报"
+    ]
+  },
+  "google-drive": {
+    "title": "谷歌云端硬盘",
+    "summary": "搜索和整理 Google Drive 中的文件与文件夹。",
+    "example": "在我的云端硬盘查找最近修改过的产品方案，按日期列出文件链接。",
+    "keywords": "",
+    "symbol": "externaldrive.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "在指定文件夹查找同名文件，对比修改时间和归属，先列出候选项。",
+      "查找与这次发布有关的设计稿和说明文档，按项目阶段整理链接。"
+    ],
+    "exampleTitles": [
+      "查找最近文件",
+      "比对同名文件",
+      "整理发布资料"
+    ]
+  },
+  "google-drive-comments": {
+    "title": "处理云端评论",
+    "summary": "查看和处理 Google Drive 文件上的评论与反馈。",
+    "example": "整理这个文档里待处理的评论，按建议、疑问和错误分类。",
+    "keywords": "",
+    "symbol": "bubble.left.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "找出提到我的未解决评论，附上文档链接和需要我做的决定。",
+      "对照文档当前内容，判断哪些反馈已经处理，先拟好回复供我确认。"
+    ],
+    "exampleTitles": [
+      "梳理待办评论",
+      "查找提及我的评论",
+      "核对反馈进度"
+    ]
+  },
+  "google-sheets": {
+    "title": "谷歌表格",
+    "summary": "整理 Google Sheets 数据，编辑公式和图表。",
+    "example": "在这张表里按月汇总销售额，添加环比公式并绘制趋势图。",
+    "keywords": "",
+    "symbol": "tablecells",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给这份报名表加重复邮箱提示，并统计每个场次的有效报名数。",
+      "检查季度汇总和明细表的差额，列出引用范围有误的单元格。"
+    ],
+    "exampleTitles": [
+      "汇总月度销售",
+      "检查重复报名",
+      "核对季度数据"
+    ]
+  },
+  "google-slides": {
+    "title": "谷歌幻灯片",
+    "summary": "制作和编辑 Google Slides 演示文稿。",
+    "example": "根据我提供的项目总结，制作一份五页的季度汇报演示文稿。",
+    "keywords": "",
+    "symbol": "rectangle.on.rectangle",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "用这次访谈的原话和数据做三页用户洞察，每页突出一个发现。",
+      "沿用现有主题，把这页复杂的时间表改成带里程碑的路线图。"
+    ],
+    "exampleTitles": [
+      "整理项目总结",
+      "制作访谈报告",
+      "简化时间线"
+    ]
+  },
+  "maintain-space": {
+    "title": "更新协作空间",
+    "summary": "根据新材料维护 ChatGPT Space 中现有的页面和内容。",
+    "example": "用这周的新进展更新项目主页，标出还需要确认的事项。",
+    "keywords": "",
+    "symbol": "arrow.triangle.2.circlepath",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "对照最新会议记录找出空间里过期的项目状态，列出建议修改的位置。",
+      "把本月已完成的工作汇总到项目主页，保留每项对应的原始链接。"
+    ],
+    "exampleTitles": [
+      "更新项目进展",
+      "找出过期信息",
+      "汇总当月成果"
+    ]
+  },
+  "manage-schedules": {
+    "title": "管理页面定时更新",
+    "summary": "查看和调整 Space 页面及其定期更新任务。",
+    "example": "帮我查看项目空间里现有的定时任务，找出重复的更新计划。",
+    "keywords": "",
+    "symbol": "calendar",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "为这个进度页设置每周一上午更新，包含上周完成项和本周计划。",
+      "将这条日报计划改成只在工作日运行，核对时区和下次运行时间。"
+    ],
+    "exampleTitles": [
+      "查看更新计划",
+      "安排每周更新",
+      "调整日报时间"
+    ]
+  },
+  "organize-space": {
+    "title": "整理协作空间",
+    "summary": "按主题整理 ChatGPT Space 里的文件和页面。",
+    "example": "按项目和年份整理空间中的文件，先给我一个分类方案。",
+    "keywords": "",
+    "symbol": "folder.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给这个空间设计首页导航，把项目说明、会议记录和交付物分组。",
+      "列出长期未更新和可能重复的页面，先给出归档建议，保留原文。"
+    ],
+    "exampleTitles": [
+      "整理项目目录",
+      "设计空间首页",
+      "清理过期页面"
+    ]
+  },
+  "page-comments": {
+    "title": "处理页面评论",
+    "summary": "阅读并处理协作页面里的反馈和讨论。",
+    "example": "汇总当前页面未解决的评论，帮我起草回复，先不要发送。",
+    "keywords": "",
+    "symbol": "bubble.left.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "找出讨论里意见相反的两处，按观点和依据整理，附上原评论位置。",
+      "从这些评论中提取待办和负责人，没有明确截止日期的单独标记。"
+    ],
+    "exampleTitles": [
+      "汇总未解决评论",
+      "找出争议点",
+      "提取待办事项"
+    ]
+  },
+  "write-page": {
+    "title": "撰写协作页面",
+    "summary": "在 ChatGPT Space 中起草、创建和编辑页面。",
+    "example": "把我提供的三段笔记整理成带行动清单的协作页面。",
+    "keywords": "",
+    "symbol": "square.and.pencil",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "根据这份上线记录写一页复盘，分成时间线、影响和后续措施。",
+      "为新同事整理一页入门指南，把常用链接放在对应步骤旁边。"
+    ],
+    "exampleTitles": [
+      "整理讨论笔记",
+      "撰写上线记录",
+      "准备入门指南"
+    ]
+  },
+  "plugin-management": {
+    "title": "查找与管理插件",
+    "summary": "按要完成的工作搜索插件，了解安装和连接方式。",
+    "example": "查找支持 Sketch 设计稿的插件，告诉我安装前需要什么权限。",
+    "keywords": "",
+    "symbol": "puzzlepiece.extension.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "查找能处理扫描版 PDF 的插件，列出各自支持的操作。",
+      "帮我确认当前有哪些表格插件可用，哪些还需要连接账号。"
+    ],
+    "exampleTitles": [
+      "查找设计插件",
+      "匹配文档工具",
+      "核对可用插件"
+    ]
+  },
+  "sites": {
+    "title": "制作网站",
+    "summary": "根据需求搭建、更新或发布 ChatGPT Sites 网站。",
+    "example": "给我做一个摄影作品集网站，按城市浏览，先看预览。",
+    "keywords": "",
+    "symbol": "globe",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "做一个活动报名介绍页，包含日程、地点和报名入口，先给我预览。",
+      "用这组产品图做一个简洁的发布页，检查手机上首屏的阅读顺序。"
+    ],
+    "exampleTitles": [
+      "制作作品集",
+      "搭建报名页面",
+      "展示产品图片"
+    ]
+  },
+  "sites-remix": {
+    "title": "改编现有网站",
+    "summary": "以已有站点为基础制作新版本，调整内容和布局。",
+    "example": "沿用这个网站的内容，做一个更适合手机浏览的版本。",
+    "keywords": "",
+    "symbol": "globe",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "保留原站的文字和链接，把首页改成以作品大图为主的布局。",
+      "从这个网站做一个新版本，沿用品牌色，精简导航并检查所有按钮。"
+    ],
+    "exampleTitles": [
+      "改编已有内容",
+      "保留页面链接",
+      "制作网站新版本"
+    ]
+  },
+  "video-understanding": {
+    "title": "理解视频",
+    "summary": "查看视频中的画面、人物动作和声音，提取关键片段。",
+    "example": "查看我提供的操作录像，标出界面卡住的时间点和前后的操作。",
+    "keywords": "",
+    "symbol": "video.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "按时间顺序拆解这段产品演示，列出每个镜头展示的卖点。",
+      "比较这两段操作视频，标出新版流程多出或省略的步骤。"
+    ],
+    "exampleTitles": [
+      "定位操作问题",
+      "拆解产品录像",
+      "对比操作流程"
+    ]
+  },
+  "create-pet": {
+    "title": "创建桌面宠物",
+    "summary": "制作可在 ChatGPT 工作模式中陪伴你的动画宠物。",
+    "example": "做一只戴蓝色围巾的原创小松鼠桌面宠物，带打盹和挥手动作。",
+    "keywords": "",
+    "symbol": "pawprint.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "设计一只背着邮包的原创小企鹅，准备待机、走路和庆祝动作。",
+      "用我上传的宠物照片做桌面伙伴，保留耳朵的花纹和尾巴的形状。"
+    ],
+    "exampleTitles": [
+      "设计原创宠物",
+      "制作角色动作",
+      "参考宠物照片"
+    ]
+  },
+  "pets": {
+    "title": "管理桌面宠物",
+    "summary": "查看、选择和管理现有桌面宠物。",
+    "example": "帮我看看现在有哪些可用的桌面宠物，标出当前正在使用的那只。",
+    "keywords": "",
+    "symbol": "pawprint.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把当前桌面宠物切换为已安装的小猫，保留其余宠物。",
+      "帮我暂时隐藏桌面宠物，告诉我怎样再次显示。"
+    ],
+    "exampleTitles": [
+      "查看可用宠物",
+      "切换当前宠物",
+      "临时隐藏宠物"
+    ]
+  },
+  "update-pet": {
+    "title": "修改桌面宠物",
+    "summary": "调整已有宠物的外观和动画。",
+    "example": "把我现有桌面宠物的围巾换成绿色，保留已有动作。",
+    "keywords": "",
+    "symbol": "pawprint.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "给这只宠物补一段伸懒腰的动作，保持现有体型和配色。",
+      "修正走路循环里跳动的脚底位置，检查与待机动作的衔接。"
+    ],
+    "exampleTitles": [
+      "修改角色外观",
+      "增加待机动作",
+      "修复走路跳帧"
+    ]
+  },
+  "documents": {
+    "title": "Word 文档",
+    "summary": "创建和编辑 DOCX 文件，检查排版和分页。",
+    "example": "把我提供的文字排成一份带标题、目录和页码的 Word 文档。",
+    "keywords": "",
+    "symbol": "doc.text.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "按这份样稿统一 Word 文档的标题和正文样式，保留脚注与表格。",
+      "检查这份报告的分页，处理落单的标题和跨页表头，导出可编辑版本。"
+    ],
+    "exampleTitles": [
+      "排版文稿",
+      "统一文档样式",
+      "修正报告分页"
+    ]
+  },
+  "pdf": {
+    "title": "PDF 文件",
+    "summary": "阅读、制作和检查 PDF 的文字、图像及页面布局。",
+    "example": "把这份 PDF 的第二页和第四页单独导出，保持原页面尺寸。",
+    "keywords": "",
+    "symbol": "doc.richtext.fill",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "从这份 PDF 中提取所有表格，保留页码并标记识别不清的单元格。",
+      "将这几份附件按目录顺序合并，补上书签并检查页面方向。"
+    ],
+    "exampleTitles": [
+      "处理指定页面",
+      "提取文档内容",
+      "合并多份附件"
+    ]
+  },
+  "presentations": {
+    "title": "演示文稿",
+    "summary": "制作和修改幻灯片，整理演示结构并导出 PPT。",
+    "example": "用我提供的数据做一份 6 页 PPT，重点说明增长来源和下月计划。",
+    "keywords": "",
+    "symbol": "rectangle.on.rectangle",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这份产品说明做成面向新用户的演示，每页只讲一个操作。",
+      "按现有模板整理季度复盘，用图表对照目标与实际，补上演讲备注。"
+    ],
+    "exampleTitles": [
+      "制作数据汇报",
+      "讲解产品功能",
+      "整理季度复盘"
+    ]
+  },
+  "excel-live-control": {
+    "title": "操作已打开的 Excel",
+    "summary": "通过已连接的工作簿检查或编辑当前表格。",
+    "example": "检查当前 Excel 中总计公式有没有漏掉新增的行，先告诉我位置。",
+    "keywords": "",
+    "symbol": "tablecells",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "在当前工作簿中按部门汇总费用，新建工作表并保留原始明细。",
+      "核对两张已打开的订单表，标出只有一边存在的单号和金额差异。"
+    ],
+    "exampleTitles": [
+      "检查当前工作簿",
+      "汇总部门数据",
+      "比对两张订单表"
+    ]
+  },
+  "spreadsheets": {
+    "title": "电子表格",
+    "summary": "制作和分析 Excel 表格，处理公式、统计和图表。",
+    "example": "根据这份 CSV 做一张月度开支表，按类别求和并生成图表。",
+    "keywords": "",
+    "symbol": "tablecells",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "做一个项目排期表，修改开始日期时自动更新里程碑和剩余天数。",
+      "合并这三份工作簿，统一日期格式，重复记录单独列出供核对。"
+    ],
+    "exampleTitles": [
+      "整理明细数据",
+      "编排项目计划",
+      "合并工作簿"
+    ]
+  },
+  "template-creator": {
+    "title": "制作文档模板",
+    "summary": "将常用文档或演示稿的结构做成可反复使用的模板技能。",
+    "example": "把我给的月报提炼成可复用模板，让下次只需要替换数据和结论。",
+    "keywords": "",
+    "symbol": "doc.badge.plus",
+    "number": 0,
+    "category": "",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "根据这份演示稿抽取封面、章节和图表页，标出每页可替换的内容。",
+      "将合同样稿中的客户信息替换成清晰的占位符，保留编号和页眉。"
+    ],
+    "exampleTitles": [
+      "提取月报模板",
+      "拆解演示版式",
+      "制作合同模板"
+    ]
+  },
+  "artifact-template-strategy-memorandum": {
+    "title": "战略备忘录模板",
+    "summary": "按战略备忘录模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按战略备忘录模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把三个增长方案整理成一页决策稿，对比投入、机会成本和前提。",
+      "按模板梳理新市场进入计划，把待决事项和执行节点分开。"
+    ],
+    "exampleTitles": [
+      "撰写战略备忘录",
+      "比较增长方案",
+      "规划市场进入"
+    ]
+  },
+  "artifact-template-investment-committee-memo": {
+    "title": "投资委员会备忘录模板",
+    "summary": "按投资委员会备忘录模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按投资委员会备忘录模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把尽调笔记整理成项目摘要，分开列出已核实的事实和管理层假设。",
+      "对照模板核对这份投委会材料，列出缺失的风险说明和数据来源。"
+    ],
+    "exampleTitles": [
+      "整理投委会材料",
+      "提炼尽调摘要",
+      "核对决策依据"
+    ]
+  },
+  "artifact-template-operating-review": {
+    "title": "经营复盘模板",
+    "summary": "按经营复盘模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按经营复盘模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把本月经营数据按目标、实际和差额排列，给主要偏差附上原因。",
+      "沿用上期复盘的结构，追踪上次行动项的完成情况和本期阻碍。"
+    ],
+    "exampleTitles": [
+      "整理经营复盘",
+      "对照月度目标",
+      "追踪上期行动"
+    ]
+  },
+  "artifact-template-financial-budget": {
+    "title": "财务预算模板",
+    "summary": "按财务预算模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按财务预算模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "按月拆分各部门预算，为人力、软件订阅和活动费设置可调整的假设。",
+      "给模板加入预算与实际的差异列，超支项目自动高亮。"
+    ],
+    "exampleTitles": [
+      "编制预算",
+      "按月分配预算",
+      "分析预算差异"
+    ]
+  },
+  "artifact-template-operating-calendar": {
+    "title": "运营日历模板",
+    "summary": "按运营日历模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按运营日历模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这季度的活动按周排开，标出物料、负责人和上线前检查日期。",
+      "检查运营日历中渠道和人力冲突的日期，给出错峰安排。"
+    ],
+    "exampleTitles": [
+      "制作运营日历",
+      "编排季度活动",
+      "检查排期冲突"
+    ]
+  },
+  "artifact-template-project-kickoff": {
+    "title": "项目启动会模板",
+    "summary": "按项目启动会模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按项目启动会模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "按启动会结构整理项目目标、范围和分工，标出需要会上确认的事项。",
+      "将这份排期做成启动会的里程碑页，突出跨团队依赖和交付日期。"
+    ],
+    "exampleTitles": [
+      "准备启动会",
+      "明确项目目标",
+      "展示项目排期"
+    ]
+  },
+  "artifact-template-simple-dark-mode": {
+    "title": "深色演示模板",
+    "summary": "按深色演示模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按深色演示模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "用深色模板制作产品发布封面和三张功能页，每页保留一张主图。",
+      "将这份数据汇报套入深色模板，检查图例和折线在投影时是否清楚。"
+    ],
+    "exampleTitles": [
+      "套用深色模板",
+      "制作发布演示",
+      "呈现数据汇报"
+    ]
+  },
+  "artifact-template-design-report": {
+    "title": "设计报告模板",
+    "summary": "按设计报告模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按设计报告模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把改版前后的界面并排放入报告，逐项解释设计决定和验证结果。",
+      "按研究、问题、方案和验证整理这批设计稿，缺失的证据留空。"
+    ],
+    "exampleTitles": [
+      "整理设计报告",
+      "对比改版效果",
+      "记录设计验证"
+    ]
+  },
+  "artifact-template-legal-memorandum": {
+    "title": "法律备忘录模板",
+    "summary": "按法律备忘录模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按法律备忘录模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "将提供的案情和引用按时间排序，分别标注事实来源和待核实事项。",
+      "用模板整理合同审阅笔记，保留条款编号，把待律师确认的问题列在末尾。"
+    ],
+    "exampleTitles": [
+      "整理法律备忘录",
+      "编排案情时间线",
+      "整理审阅意见"
+    ]
+  },
+  "artifact-template-experiment-analysis": {
+    "title": "实验分析模板",
+    "summary": "按实验分析模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按实验分析模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "根据这份 A/B 测试数据填写实验目的、样本分组和核心指标变化。",
+      "检查实验报告的结论能否由数据支持，把限制条件放在结果旁边。"
+    ],
+    "exampleTitles": [
+      "分析实验结果",
+      "对比测试分组",
+      "核对实验结论"
+    ]
+  },
+  "artifact-template-project-tracker": {
+    "title": "项目进度模板",
+    "summary": "按项目进度模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按项目进度模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把会议待办导入跟踪表，添加负责人、截止日和完成状态。",
+      "根据任务依赖生成里程碑视图，标出延期可能影响的后续任务。"
+    ],
+    "exampleTitles": [
+      "汇总项目进度",
+      "跟踪会议待办",
+      "规划里程碑"
+    ]
+  },
+  "artifact-template-system-design": {
+    "title": "系统设计模板",
+    "summary": "按系统设计模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按系统设计模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "用模板描述这个上传服务的组件关系，补上重试和失败处理流程。",
+      "整理新旧架构的差异，说明迁移顺序、数据一致性和回退计划。"
+    ],
+    "exampleTitles": [
+      "整理系统设计",
+      "描述上传服务",
+      "对比架构差异"
+    ]
+  },
+  "artifact-template-three-statement-forecast": {
+    "title": "三表预测模板",
+    "summary": "按三表预测模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按三表预测模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "按模板把已有历史数据填入三张报表，保留原始单位和期间。",
+      "给三表模型添加勾稽检查，标出余额不平或期末现金不一致的月份。"
+    ],
+    "exampleTitles": [
+      "整理预测模型",
+      "填写历史数据",
+      "检查报表关联"
+    ]
+  },
+  "artifact-template-simple-light-mode": {
+    "title": "浅色演示模板",
+    "summary": "按浅色演示模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按浅色演示模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "用浅色模板做五页入门培训，每页放一个操作和一张截图。",
+      "把这份研究结论排成浅色演示稿，统一图例和来源注释的位置。"
+    ],
+    "exampleTitles": [
+      "制作浅色演示",
+      "编排入门培训",
+      "展示研究结论"
+    ]
+  },
+  "artifact-template-team-alignment": {
+    "title": "团队协作模板",
+    "summary": "按团队协作模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按团队协作模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "从讨论记录中整理共同目标、分歧和需要拍板的事项。",
+      "按团队列出交付内容和依赖方，把每周需要同步的节点标出来。"
+    ],
+    "exampleTitles": [
+      "整理协作方案",
+      "对齐团队目标",
+      "梳理交付依赖"
+    ]
+  },
+  "artifact-template-business-review": {
+    "title": "业务回顾模板",
+    "summary": "按业务回顾模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按业务回顾模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "将本季度客户、收入和留存数据填入模板，对照上季度解释变化。",
+      "整理各业务线的进展，每条结论后附上依据和下季度行动。"
+    ],
+    "exampleTitles": [
+      "整理业务回顾",
+      "汇总季度指标",
+      "比较业务进展"
+    ]
+  },
+  "artifact-template-market-trends-report": {
+    "title": "市场趋势模板",
+    "summary": "按市场趋势模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按市场趋势模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "根据提供的行业数据梳理三条趋势，每条附上来源和统计时间。",
+      "对照不同地区的市场变化，统一统计口径，无法直接比较的地方加注释。"
+    ],
+    "exampleTitles": [
+      "整理市场趋势",
+      "分析行业数据",
+      "比较地区变化"
+    ]
+  },
+  "artifact-template-analytics-dashboard": {
+    "title": "数据看板模板",
+    "summary": "按数据看板模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按数据看板模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这份订单明细做成能按渠道和月份筛选的看板，展示销量与客单价。",
+      "核对看板里各项指标的定义，在图表下标注数据来源和更新时间。"
+    ],
+    "exampleTitles": [
+      "构建数据看板",
+      "展示订单明细",
+      "核对指标定义"
+    ]
+  },
+  "artifact-template-sales-pipeline": {
+    "title": "销售进度模板",
+    "summary": "按销售进度模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按销售进度模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "按阶段汇总商机数量与预计金额，标记超过两周没有跟进的客户。",
+      "把本周和上周的销售进度做成对照表，区分新增、推进和流失的商机。"
+    ],
+    "exampleTitles": [
+      "跟踪销售进度",
+      "汇总商机金额",
+      "对比每周变化"
+    ]
+  },
+  "artifact-template-minimal-letterhead": {
+    "title": "简约信笺模板",
+    "summary": "按简约信笺模板整理你提供的内容，沿用模板的版式和结构。",
+    "example": "请按简约信笺模板整理这份材料，列出还需要我补充的信息。",
+    "keywords": "",
+    "number": 0,
+    "category": "",
+    "symbol": "doc.richtext",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "将这封邀请函套进简约信笺，保留日期、称谓和落款的留白。",
+      "按现有品牌字体制作一页中英双语信笺，联系方式放在页脚。"
+    ],
+    "exampleTitles": [
+      "制作简约信笺",
+      "排版邀请函",
+      "延续品牌字体"
+    ]
+  },
+  "layer-art-direction": {
+    "title": "确定画面风格",
+    "summary": "在 Layer 里比较参考图、提炼配色，确定构图和镜头方向。",
+    "example": "根据这份产品简报设计两组情绪板，说明镜头、配色和光线的差别。",
+    "keywords": "摄影 美术 情绪板 风格 分镜",
+    "number": 0,
+    "category": "摄影",
+    "symbol": "photo",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "为这组静物照片提炼统一的构图规则和主色板。",
+      "把这段广告创意拆成六个镜头，标清景别、画面重心和衔接方式。"
+    ],
+    "exampleTitles": [
+      "对比画面方向",
+      "统一静物风格",
+      "拆分广告分镜"
+    ]
+  },
+  "layer-image-editing": {
+    "title": "调整图片与光线",
+    "summary": "在 Layer 中局部改图、扩展画面或重设光照，保留原图主体。",
+    "example": "把这张竖版产品照扩成横版封面，保留主体比例和原本的光线。",
+    "keywords": "摄影 扩图 调色 蒙版 补图",
+    "number": 0,
+    "category": "摄影",
+    "symbol": "photo",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "只替换蒙版内的桌面材质，保持杯子边缘和接触阴影自然。",
+      "把午后的硬光调整为柔和的晨光，保持产品标签清晰。"
+    ],
+    "exampleTitles": [
+      "扩展图片边缘",
+      "替换局部材质",
+      "调整场景光线"
+    ]
+  },
+  "layer-reference-sets": {
+    "title": "整理参考图集",
+    "summary": "在 Layer 中筛选风格参考，调整参考图对生成结果的影响。",
+    "example": "从我提供的样张里选出风格一致的一组，说明哪些图片会干扰结果。",
+    "keywords": "摄影 样张 风格 参考图 训练",
+    "number": 0,
+    "category": "摄影",
+    "symbol": "photo",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "对比三档参考权重，找出能保留配色和质感、又能改变构图的一档。",
+      "检查这组参考图是否过于相似，列出还需要补充的角度和场景。"
+    ],
+    "exampleTitles": [
+      "筛选参考样张",
+      "比较参考权重",
+      "检查图集差异"
+    ]
+  },
+  "scenario-asset-analysis": {
+    "title": "分析图片素材",
+    "summary": "在 Scenario 中检索素材、整理图像描述，并提取可复用的画面信息。",
+    "example": "为这批照片写简短的替代文字，分别描述主体、动作和环境。",
+    "keywords": "摄影 视觉检索 标签 姿势 深度",
+    "number": 0,
+    "category": "摄影",
+    "symbol": "photo",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "从选中的素材提取深度图，检查前景边缘和背景层次是否清晰。",
+      "按这张参考图的构图和色调搜索相似素材，列出最接近的五张。"
+    ],
+    "exampleTitles": [
+      "编写替代文字",
+      "提取深度图",
+      "查找相似素材"
+    ]
+  },
+  "unslop": {
+    "title": "界面设计优化",
+    "summary": "如果用户看完页面还不知道该点哪里，用它检查信息层级，看看哪些内容该突出，哪些可以淡化。",
+    "example": "看这张截图，找出三个最影响使用的问题。逐项标出位置、原因和改法，先不要修改代码。",
+    "keywords": "解开 设计复查 界面优化 UI 审查 去除 AI 感 去AI味 去模板化 排版 字体 视觉层级 设计感 中文文案",
+    "number": 0,
+    "category": "图标与排版",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [
+      "hig-typography-sf-symbols",
+      "icon-design"
+    ],
+    "suggestions": [
+      "保留三栏布局和品牌色，让标题和正文更容易区分。请标出建议的字号、行距和卡片内边距。",
+      "找出这张详情页里显得像通用模板的元素。保留现有图标，围绕“找到技能、复制用法”重新排版。"
+    ],
+    "exampleTitles": [
+      "检查界面",
+      "调整排版",
+      "突出产品特色"
+    ],
+    "artworkFile": "web-site"
+  },
+  "cloud-desktop": {
+    "title": "云桌面",
+    "summary": "需要在云端浏览器里走一遍操作流程，或检查远程桌面上的窗口时使用。",
+    "example": "在云端浏览器打开这个页面，搜索一个不存在的词，确认清空搜索后列表能恢复。",
+    "keywords": "云环境 Chrome 浏览器 Linux 截图 交互测试",
+    "number": 0,
+    "category": "开发辅助",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "在云桌面打开这个应用，截取文字被遮挡的窗口，标明当时的窗口大小。",
+      "云端浏览器无法打开预览页。请检查浏览器状态和页面地址，告诉我卡在哪一步。"
+    ],
+    "exampleTitles": [
+      "验证搜索流程",
+      "检查显示问题",
+      "排查连接异常"
+    ],
+    "artworkFile": "desktop-computer"
+  },
+  "iphone-ipad-apps-and-games": {
+    "title": "创建 iPhone 和 iPad 应用",
+    "summary": "想快速试用一个应用或小游戏时，用 SwiftUI 做出可在云端操作的版本。",
+    "example": "做一个 iPhone 习惯打卡应用，能新增习惯、打卡和撤销，让我直接试用。",
+    "keywords": "iOS 手机 平板 试玩 云端预览 游戏",
+    "number": 0,
+    "category": "苹果开发",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把这份清单应用改成 iPad 双栏布局，点左边的项目能在右边查看详情。",
+      "做一个点按躲避障碍的小游戏，加入计分和重新开始按钮，给我可试玩的预览。"
+    ],
+    "exampleTitles": [
+      "制作应用原型",
+      "适配平板",
+      "试玩小游戏"
+    ],
+    "artworkFile": "smartphone"
+  },
+  "cloud-environment-runtime": {
+    "title": "配置云环境",
+    "summary": "在 Codex 云端运行项目、查看预览或排查环境配置问题时使用。",
+    "example": "检查这个仓库在云环境里需要哪些工具，列出缺少的依赖和对应版本。",
+    "keywords": "云环境运行时 Codex Cloud 依赖 网络 预览",
+    "number": 0,
+    "category": "开发辅助",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "找出项目的启动命令，在云环境里运行并验证预览页能否打开。",
+      "根据这段云端构建日志，判断是网络访问受限、依赖缺失，还是命令写错了。"
+    ],
+    "exampleTitles": [
+      "检查环境",
+      "启动预览",
+      "诊断访问问题"
+    ],
+    "artworkFile": "server"
+  },
+  "gh-address-comments": {
+    "title": "处理代码评审意见",
+    "summary": "有人在 GitHub 拉取请求里提出修改意见时，找出未解决的评论，逐条核对代码。",
+    "example": "按文件整理当前 PR 中未解决的评审意见，标出哪些需要改代码，哪些只需解释。",
+    "keywords": "PR 评论 代码审查 审核反馈 GitHub 评审",
+    "number": 0,
+    "category": "开发辅助",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "只处理我选中的两条评审意见，给出改动和对应测试，其他评论先保留。",
+      "逐条核对最新提交和评审意见，列出已解决的问题，给剩下的评论各拟一段回复。"
+    ],
+    "exampleTitles": [
+      "梳理反馈",
+      "修复指定问题",
+      "复核修改"
+    ],
+    "artworkFile": "chat-bubble"
+  },
+  "gh-fix-ci": {
+    "title": "修复 CI 检查",
+    "summary": "GitHub Actions 检查失败时，从日志定位原因，修复后再验证。",
+    "example": "查看当前 PR 的 GitHub Actions 日志，指出最早失败的步骤和对应报错。",
+    "keywords": "持续集成 GitHub 自动构建 测试失败 Actions",
+    "number": 0,
+    "category": "开发辅助",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把失败任务里的测试命令提取出来，在本地复现并说明差异。",
+      "按确认过的方案修复这次 CI 错误，只重跑相关测试，说明还需要在线验证什么。"
+    ],
+    "exampleTitles": [
+      "定位失败步骤",
+      "复现错误",
+      "修复并复测"
+    ],
+    "artworkFile": "hammer"
+  },
+  "github": {
+    "title": "管理 GitHub 仓库",
+    "summary": "想了解一个仓库的结构、待处理的问题和拉取请求时，用它快速找到相关内容。",
+    "example": "阅读仓库说明和目录，告诉我从哪里启动应用、在哪里找测试。",
+    "keywords": "GitHub Issue PR 代码仓库 协作",
+    "number": 0,
+    "category": "开发辅助",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "汇总这个仓库未关闭的问题，按影响范围列出优先处理的三项，附上原链接。",
+      "找出等待我评审的 PR，逐个列出改动范围和仍未解决的问题。"
+    ],
+    "exampleTitles": [
+      "熟悉仓库",
+      "整理待办",
+      "跟进拉取请求"
+    ],
+    "artworkFile": "briefcase"
+  },
+  "yeet": {
+    "title": "提交并创建拉取请求",
+    "summary": "本地改动准备提交时，用它核对文件、推送分支并创建 GitHub 草稿 PR。",
+    "example": "查看这次改动，列出应提交和应排除的文件，先不要提交或推送。",
+    "keywords": "GitHub 提交 发布 分支 草稿 PR Git push",
+    "number": 0,
+    "category": "开发辅助",
+    "symbol": "square.stack.3d.up",
+    "tip": "",
+    "related": [],
+    "suggestions": [
+      "把选中的改动整理成一次提交，生成简短的中文提交说明，等我确认后再提交。",
+      "将已确认的分支推送到 GitHub，创建草稿 PR，说明改动目的和测试结果。"
+    ],
+    "exampleTitles": [
+      "确认提交范围",
+      "准备提交",
+      "创建草稿 PR"
+    ],
+    "artworkFile": "rocket"
+  }
+}

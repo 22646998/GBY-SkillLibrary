@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -3.3 31.6 31.6" width="192" height="192" fill="none"><defs><linearGradient id="ki-type-loS-i46" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F287AE"></stop><stop offset="1" stop-color="#EF709F"></stop></linearGradient><linearGradient id="ki-type-upS-i46" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9C6D9"></stop><stop offset="1" stop-color="#F5A3C2"></stop></linearGradient>
+  <filter id="ki-type-sh-i46" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.945 0 0 0 0 0.494 0 0 0 0 0.655 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-type-hi-i46" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-type-ol-i46-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M5.2 4.4Q5.2 2.2 7.4 2.2L23.6 2.2Q25.8 2.2 25.8 4.4L25.8 20.6Q25.8 22.8 23.6 22.8L7.4 22.8Q5.2 22.8 5.2 20.6Z"></path></mask></defs><g filter="url(#ki-type-sh-i46)"><g filter="url(#ki-type-hi-i46)"><path d="M5.2 4.4Q5.2 2.2 7.4 2.2L23.6 2.2Q25.8 2.2 25.8 4.4L25.8 20.6Q25.8 22.8 23.6 22.8L7.4 22.8Q5.2 22.8 5.2 20.6Z" fill="url(#ki-type-loS-i46)"></path></g></g><path d="M5.2 4.4Q5.2 2.2 7.4 2.2L23.6 2.2Q25.8 2.2 25.8 4.4L25.8 20.6Q25.8 22.8 23.6 22.8L7.4 22.8Q5.2 22.8 5.2 20.6Z" mask="url(#ki-type-ol-i46-0)" stroke="#EA407E" fill="none" stroke-width="2"></path>
+    <path fill-rule="evenodd" fill="#fff" d="M13.732 5.871Q13.9 5.4 14.4 5.4L16.6 5.4Q17.1 5.4 17.268 5.871L21.965 19.023Q22.1 19.4 21.7 19.4L20.1 19.4Q19.7 19.4 19.57 19.022L18.665 16.389Q18.6 16.2 18.4 16.2L12.6 16.2Q12.4 16.2 12.335 16.389L11.43 19.022Q11.3 19.4 10.9 19.4L9.3 19.4Q8.9 19.4 9.035 19.023ZM15.377 9.874Q15.5 9.6 15.623 9.874L17.177 13.326Q17.3 13.6 17 13.6L14 13.6Q13.7 13.6 13.823 13.326Z" transform="translate(15.5 19.4) skewX(0) translate(-15.5 -19.4)"></path></svg>

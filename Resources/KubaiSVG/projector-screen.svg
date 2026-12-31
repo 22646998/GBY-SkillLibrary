@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.3 -3.3 31.6 31.6" width="192" height="192" fill="none"><defs><linearGradient id="ki-projector19screen-loS-i116" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B56B"></stop><stop offset="1" stop-color="#F5A750"></stop></linearGradient><linearGradient id="ki-projector19screen-upS-i116" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBDCB9"></stop><stop offset="1" stop-color="#F8C78F"></stop></linearGradient>
+  <filter id="ki-projector19screen-sh-i116" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2"></feGaussianBlur><feOffset dy="2" result="o"></feOffset>
+    <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.961 0 0 0 0 0.69 0 0 0 0 0.373 0 0 0 0.21 0"></feColorMatrix>
+    <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+  </filter>
+  <filter id="ki-projector19screen-hi-i116" x="-22" y="-22" width="66" height="66" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a"></feColorMatrix>
+    <feOffset in="a" dy="0.7"></feOffset><feGaussianBlur stdDeviation="0.35"></feGaussianBlur>
+    <feComposite in2="a" operator="arithmetic" k2="-1" k3="1"></feComposite>
+    <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"></feColorMatrix>
+    <feBlend in2="SourceGraphic" mode="overlay"></feBlend>
+  </filter><mask id="ki-projector19screen-ol-i116-0" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M6.2 4Q6.2 4 6.2 4L24.8 4Q24.8 4 24.8 4L24.8 13.6Q24.8 15.8 22.6 15.8L8.4 15.8Q6.2 15.8 6.2 13.6Z"></path></mask><mask id="ki-projector19screen-ol-i116-1" maskUnits="userSpaceOnUse" x="-40" y="-40" width="111" height="109"><rect x="-40" y="-40" width="111" height="109" fill="#fff"></rect><path fill="#000" fill-rule="nonzero" d="M3.6 4Q3.6 1.8 5.8 1.8L25.2 1.8Q27.4 1.8 27.4 4L27.4 4Q27.4 6.2 25.2 6.2L5.8 6.2Q3.6 6.2 3.6 4Z"></path></mask></defs><g transform="translate(-0.465 1.425) scale(1.03)"><path fill="none" stroke-width="1.6" stroke-linecap="round" d="M15.5 15.8V18.4" stroke="#BF5C10"></path>
+      <circle cx="15.5" r="1.8" fill="none" stroke-width="1.6" cy="20.2" stroke="#BF5C10"></circle>
+      <g filter="url(#ki-projector19screen-sh-i116)"><g filter="url(#ki-projector19screen-hi-i116)"><path d="M6.2 4Q6.2 4 6.2 4L24.8 4Q24.8 4 24.8 4L24.8 13.6Q24.8 15.8 22.6 15.8L8.4 15.8Q6.2 15.8 6.2 13.6Z" fill="url(#ki-projector19screen-loS-i116)"></path></g></g><path d="M6.2 4Q6.2 4 6.2 4L24.8 4Q24.8 4 24.8 4L24.8 13.6Q24.8 15.8 22.6 15.8L8.4 15.8Q6.2 15.8 6.2 13.6Z" mask="url(#ki-projector19screen-ol-i116-0)" stroke="#F18A14" fill="none" stroke-width="2"></path>
+      <path fill="#fff" d="M8.2 5Q8.2 5 8.2 5L22.8 5Q22.8 5 22.8 5L22.8 11.6Q22.8 12.8 21.6 12.8L9.4 12.8Q8.2 12.8 8.2 11.6Z"></path>
+      <g filter="url(#ki-projector19screen-hi-i116)"><path d="M3.6 4Q3.6 1.8 5.8 1.8L25.2 1.8Q27.4 1.8 27.4 4L27.4 4Q27.4 6.2 25.2 6.2L5.8 6.2Q3.6 6.2 3.6 4Z" fill="url(#ki-projector19screen-upS-i116)"></path></g><path d="M3.6 4Q3.6 1.8 5.8 1.8L25.2 1.8Q27.4 1.8 27.4 4L27.4 4Q27.4 6.2 25.2 6.2L5.8 6.2Q3.6 6.2 3.6 4Z" mask="url(#ki-projector19screen-ol-i116-1)" stroke="#F18A14" fill="none" stroke-width="2"></path></g></svg>
