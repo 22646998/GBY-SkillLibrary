@@ -1,6 +1,6 @@
 # GBY 技能识别与用法库
 
-[**下载 macOS 版（DMG）**](https://github.com/22646998/GBY-SkillLibrary/releases/download/v1.10.0/GBY-SkillLibrary-1.10.0-macOS-universal.dmg) · [发行说明与校验值](https://github.com/22646998/GBY-SkillLibrary/releases/tag/v1.10.0) · [从源码运行](#从源码运行)
+[**下载 macOS 版（DMG）**](https://github.com/22646998/GBY-SkillLibrary/releases/download/v1.10.1/GBY-SkillLibrary-1.10.1-macOS-universal.dmg) · [发行说明与校验值](https://github.com/22646998/GBY-SkillLibrary/releases/tag/v1.10.1) · [从源码运行](#从源码运行)
 
 适用于 macOS 15 及以上版本，支持 Apple 芯片和 Intel 处理器。打开 DMG，把「GBY技能库」拖入「应用程序」文件夹即可安装。
 
@@ -117,7 +117,7 @@ DMG 版内置 [Thiings](https://www.thiings.co/) 的 3D 技能图标，可在「
 
 源码包不含 Thiings 图库。按默认配置从源码构建时，应用也不会向 Thiings 发起图标匹配请求。
 
-应用图标使用 `Resources/GBY.icon`，底色为 `#1B75DC`，白色 G 由 Sketch 原稿导出。主窗口、欢迎页、菜单栏和弹出菜单中的 G 使用同一蓝色。菜单栏图标为 16 点。Xcode 构建时自动生成 Mac 的图标资源。
+应用图标使用 `Resources/GBY.icon`，底色为 `#1B75DC`，白色 G 由 Sketch 原稿导出。主窗口、欢迎页和弹出菜单中的 G 使用同一蓝色。macOS 顶部菜单栏的 G 固定为白色，大小为 16 点。Xcode 构建时自动生成 Mac 的图标资源。
 
 ## 使用
 
