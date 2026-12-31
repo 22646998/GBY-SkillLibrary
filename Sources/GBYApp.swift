@@ -71,21 +71,19 @@ struct GBYApp: App {
             if let mark = LibraryBrand.menuMark {
                 Image(nsImage:mark).renderingMode(.original).accessibilityLabel("GBY技能库")
             } else {
-                Text("G").foregroundStyle(LibraryBrand.blue).accessibilityLabel("GBY技能库")
+                Text("G").foregroundStyle(.white).accessibilityLabel("GBY技能库")
             }
         }.menuBarExtraStyle(.window)
     }
 }
 
 struct LibraryBrand: View {
-    static let blue = Color(.sRGB,red:27/255,green:117/255,blue:220/255)
-
-    // Apply the brand colour before macOS receives the menu bar image.
+    // Render the menu bar glyph in white independently of the blue in-app logo.
     static let menuMark: NSImage? = { @MainActor in
         guard let url = Bundle.main.url(forResource:"G",withExtension:"png"),
               let mark = NSImage(contentsOf:url) else {return nil}
         let renderer = ImageRenderer(content:Image(nsImage:mark)
-            .renderingMode(.template).resizable().frame(width:16,height:16).foregroundStyle(blue))
+            .renderingMode(.template).resizable().frame(width:16,height:16).foregroundStyle(.white))
         renderer.scale = 2
         return renderer.nsImage
     }()
