@@ -14,6 +14,7 @@ PROJECT = "GBYSkillLibrary.xcodeproj/project.pbxproj"
 def inputs():
     yield from (
         ".gitignore", "Info.plist", "LICENSE", "README.md", "test.sh", PROJECT,
+        "docs/screenshots/overview.png", "docs/screenshots/usage.png", "docs/screenshots/prompts.png",
         "Tests/Verify.swift", "Tools/package_source.py", "Resources/Guide.json",
         "Resources/LibraryBrand.svg", "Resources/UsageCopy.png", "Resources/GBY.icns",
         "Resources/GBY.icon/icon.json", "Resources/GBY.icon/Assets/G.png",
