@@ -3,6 +3,13 @@
 !/.gitignore
 !/LICENSE
 !/README.md
+!/docs/
+/docs/*
+!/docs/screenshots/
+/docs/screenshots/*
+!/docs/screenshots/overview.png
+!/docs/screenshots/usage.png
+!/docs/screenshots/prompts.png
 !/Info.plist
 !/test.sh
 !/GBYSkillLibrary.xcodeproj/

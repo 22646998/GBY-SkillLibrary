@@ -1,10 +1,26 @@
 # GBY 技能识别与用法库
 
+[**下载 macOS 版（DMG）**](https://github.com/22646998/GBY-SkillLibrary/releases/download/v1.10.0/GBY-SkillLibrary-1.10.0-macOS-universal.dmg) · [发行说明与校验值](https://github.com/22646998/GBY-SkillLibrary/releases/tag/v1.10.0) · [从源码运行](#从源码运行)
+
+适用于 macOS 15 及以上版本，支持 Apple 芯片和 Intel 处理器。打开 DMG，把「GBY技能库」拖入「应用程序」文件夹即可安装。
+
+本版未使用 Developer ID 签名，未经 Apple 公证。首次打开时，macOS 可能提示无法验证开发者。请先核对下载来源和发行页的 SHA-256 校验值。[了解 Apple 的安全提示](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
+
 **GBY 技能识别与用法库**（简称 **GBY 技能库**）是一款原生 macOS 应用。它自动识别本机安装的 AI 技能，按用途归类，并用中文说明每个技能适合什么时候用。
 
 用中文搜索你想做的事，点开技能卡片，就能看到三条用法示例。点击任意一条即可复制，也可以保存自己的用法和常用提示词。
 
 可扫描 28 个工具或客户端的本地技能目录，另支持 Agents 共享目录和手动添加的项目目录。打开「设置 → 技能来源」就能查看每个来源的技能数量。
+
+## 界面预览
+
+![选择「设计游戏界面」后，右栏显示三条用法示例和一条自定义用法](docs/screenshots/usage.png)
+
+| 技能总览与最近新增 | 提示词与参考图 |
+| --- | --- |
+| [![按来源查看技能数量、收藏和最近新增](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![按分类查找提示词，查看正文和参考图](docs/screenshots/prompts.png)](docs/screenshots/prompts.png) |
+
+截图使用演示数据。DMG 版的技能卡片使用 [Thiings](https://www.thiings.co/) 3D 图标，侧栏使用 [Kubai](https://icons.kubai.design/) 图标。从源码直接构建时，技能卡片默认使用 Kubai 图标。
 
 ## 支持的技能来源
 
@@ -97,7 +113,9 @@ xcodebuild -project GBYSkillLibrary.xcodeproj -scheme GBYSkillLibrary -configura
 
 「设置 → 图标与语言」中的「分层图标来源」可打开 [Kubai Icons 图标库](https://icons.kubai.design/)。开源包内置 1,003 枚 [Kubai](https://github.com/kubai087/kubai-icons) 分层图标，支持中文、英文和关键词搜索。技能卡片和详情按技能名称、分类匹配图标。索引见 `Resources/Kubai/index.json` 和 `Resources/Kubai/catalog.json`。
 
-开源包不含 Thiings 图库，也不发起该图库的匹配请求。个人构建如另行添加图库，应遵循其[使用条款](https://www.thiings.co/terms)。
+DMG 版内置 [Thiings](https://www.thiings.co/) 的 3D 技能图标，可在「设置 → 图标与语言」选择是否联网匹配新图标。Thiings 图标不适用本项目的 MIT 许可，不得作为独立素材再分发。商用前请核对 [Thiings 的授权条款](https://www.thiings.co/terms)。
+
+源码包不含 Thiings 图库。按默认配置从源码构建时，应用也不会向 Thiings 发起图标匹配请求。
 
 应用图标使用 `Resources/GBY.icon`，底色为 `#1B75DC`，白色 G 由 Sketch 原稿导出。主窗口、欢迎页、菜单栏和弹出菜单中的 G 使用同一蓝色。菜单栏图标为 16 点。Xcode 构建时自动生成 Mac 的图标资源。
 
