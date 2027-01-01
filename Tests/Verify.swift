@@ -41,6 +41,20 @@ import ImageIO
         precondition(catalog.matches("  ",category:"").count==all.count)
         print("PASS \(all.count) Kubai options, \(catalog.categories.count) categories, search and filters")
 
+        precondition(KubaiMixed.rgb("star") == 0xF97316 && KubaiMixed.rgb("copy") == 0x22C55E)
+        let sample = ["abacus","accessibility","action-camera","activity","adult-content","air-conditioner",
+                      "air-fryer","air-purifier","air-quality-monitor","airplay","alarm-clock","alarm-clock-off"]
+        precondition(KubaiMixed.grid(sample,columns:9) == [
+            0x22C55E,0x5393FF,0x8B5CF6,0x22C55E,0xEC4899,0xF97316,0x5393FF,0x8B5CF6,0xF97316,
+            0xF97316,0x8B5CF6,0xEC4899
+        ])
+        let swatches = KubaiMixed.grid(options.map(\.id),columns:8)
+        for i in swatches.indices {
+            if i >= 8 {precondition(swatches[i] != swatches[i-8])}
+            if i % 8 != 0 {precondition(swatches[i] != swatches[i-1])}
+        }
+        print("PASS Kubai Mixed standalone colors and grid adjacency")
+
         let examples = [
             "attack-the-premise", "boundary-discipline", "build-the-lever", "encode-lessons-in-structure",
             "exhaust-the-design-space", "experience-first", "explain-the-number", "fix-root-causes",
@@ -184,15 +198,15 @@ import ImageIO
         let suite = "GBY.sidebar." + UUID().uuidString
         let defaults = UserDefaults(suiteName:suite)!
         defer { defaults.removePersistentDomain(forName:suite) }
-        let mine = Scope.source(.mine), system = Scope.source(.system), plugin = Scope.source(.plugin)
+        let mine = Scope.source(.mine), codex = Scope.software(.tool(.codex)), grok = Scope.software(.grok)
         let game = Scope.category(.mine,"游戏制作"), custom = Scope.category(.mine,"其他")
         let first = Scope.promptCategory(shelf.categories[0].id)
         let second = Scope.promptCategory(shelf.categories[1].id)
-        let groups: [Origin:[String]] = [.mine:["游戏制作","其他"],.system:["其他"]]
-        let expanded: Set<Scope> = [.promptShelf,mine,system,plugin]
+        let sources = [mine,codex,grok]
+        let expanded: Set<Scope> = [.promptShelf,mine,codex,grok]
         var order = SidebarOrder(defaults:defaults)
         func rows() -> [Scope] {
-            Scope.sidebarRows(expanded:expanded,categories:groups,shelf:shelf,order:order)
+            Scope.sidebarRows(expanded:expanded,personal:["游戏制作","其他"],sources:sources,shelf:shelf,order:order)
         }
         order.move(custom,relativeTo:game,after:true,in:rows())
         order.move(.all,relativeTo:mine,after:false,in:rows())
@@ -200,16 +214,18 @@ import ImageIO
         precondition(order == SidebarOrder())
         order.move(custom,relativeTo:game,after:false,in:rows())
         order.move(first,relativeTo:second,after:true,in:rows())
-        order.move(mine,relativeTo:plugin,after:true,in:rows())
+        order.move(mine,relativeTo:grok,after:true,in:rows())
+        order.move(.softwareSection(.grok,.system),relativeTo:.softwareSection(.grok,.plugin),after:false,in:rows())
         order.save(to:defaults)
         order = SidebarOrder(defaults:defaults)
         precondition(rows() == [.all,.favorites,.promptShelf,second,first,.promptCategory(nil),
-                                system,.category(.system,"其他"),plugin,mine,custom,game])
+                                codex,.softwareSection(.tool(.codex),.plugin),.softwareSection(.tool(.codex),.system),
+                                grok,.softwareSection(.grok,.system),.softwareSection(.grok,.plugin),mine,custom,game])
         let added = Scope.category(.mine,"新增")
         precondition(order.arrange([game,added]) == [game,added])
         precondition(order.arrange([added,game,custom]) == [custom,game,added])
-        let collapsed = Scope.sidebarRows(expanded:[],categories:groups,shelf:shelf,order:order)
-        precondition(collapsed == [.all,.favorites,.promptShelf,system,plugin,mine])
+        let collapsed = Scope.sidebarRows(expanded:[],personal:[],sources:sources,shelf:shelf,order:order)
+        precondition(collapsed == [.all,.favorites,.promptShelf,codex,grok,mine])
         print("PASS sidebar moves, independent groups, persistence, collapsed and new rows")
     }
 
@@ -518,6 +534,41 @@ import ImageIO
         print("PASS prompt waterfall geometry, uneven columns, keyboard navigation and cover proportions")
     }
 
+    static func checkPromptPreview() throws {
+        var item = LibraryPrompt(categoryID:UUID())
+        precondition(!item.hasPreviewContent)
+        item.title = "标题"
+        precondition(item.hasPreviewContent && !item.canSave)
+        item.title = " "
+        item.summary = "一句话"
+        precondition(item.hasPreviewContent)
+        item.summary = "   "
+        item.text = "正在输入"
+        precondition(item.hasPreviewContent && item.canSave)
+        item.text = "\n"
+        precondition(!item.hasPreviewContent)
+
+        let file = URL(fileURLWithPath:"docs/screenshots/prompts.png")
+        let bytes = try Data(contentsOf:file)
+        let image = try PromptImage.importing(bytes)
+        item.images = [image]
+        precondition(item.hasPreviewContent && !item.canSave)
+        let pending = file.deletingLastPathComponent().appendingPathComponent(image.filename)
+        let pixels = PromptImage.pixelSize(at:pending,bytes:bytes)
+        precondition(pixels != nil && pixels == PromptImage.pixelSize(at:file))
+        item.images.removeAll()
+        precondition(!item.hasPreviewContent)
+        let portrait = CGSize(width:1358,height:2208)
+        precondition(PromptImage.detailSize(pixels:portrait,displayScale:2,maxWidth:780) == CGSize(width:679,height:1104))
+        precondition(PromptImage.detailSize(pixels:portrait,displayScale:1,maxWidth:679) == CGSize(width:679,height:1104))
+        let small = CGSize(width:240,height:160)
+        precondition(PromptImage.detailSize(pixels:small,displayScale:1,maxWidth:780) == small)
+        precondition(PromptImage.detailSize(pixels:small,displayScale:2,maxWidth:780) == CGSize(width:120,height:80))
+        let wide = CGSize(width:3840,height:2160)
+        precondition(PromptImage.detailSize(pixels:wide,displayScale:2,maxWidth:400) == CGSize(width:400,height:225))
+        print("PASS blank and live prompt previews, in-memory images, native pixels and proportional fitting")
+    }
+
     static func checkShelf(_ folder: URL) throws {
         var store = PromptStore(folder:folder)
         precondition(store.prompts.isEmpty && store.categories.isEmpty)
@@ -591,17 +642,17 @@ import ImageIO
                                        .promptCategory(nil):"待归类",.promptCategory(drawing.id):"图片设计"]
         let restored = try JSONDecoder().decode([Scope:String].self,from:JSONEncoder().encode(aliases))
         precondition(restored == aliases)
-        let groups: [Origin:[String]] = [.mine:["苹果开发"], .plugin:["苹果开发"], .system:["技能管理"]]
-        let stages: [Scope] = [.source(.mine), .source(.system), .source(.plugin), .promptShelf]
+        let sources: [Scope] = [.source(.mine),.software(.tool(.codex)),.software(.tool(.agentHub))]
+        let stages: [Scope] = sources + [.promptShelf]
         for flags in 0..<16 {
             let expanded = Set(stages.enumerated().compactMap { flags & (1 << $0.offset) == 0 ? nil : $0.element })
-            let rows = Scope.sidebarRows(expanded:expanded,categories:groups,shelf:store)
+            let rows = Scope.sidebarRows(expanded:expanded,personal:["苹果开发"],sources:sources,shelf:store)
             precondition(rows.count == Set(rows).count)
-            precondition(rows.filter(\.isBranch) == [.promptShelf, .source(.mine), .source(.system), .source(.plugin)])
+            precondition(rows.filter(\.isBranch) == [.promptShelf] + sources)
             precondition(rows.filter { $0.parent == .promptShelf }.count == (expanded.contains(.promptShelf) ? 3 : 0))
-            for origin in Origin.allCases {
-                let parent = Scope.source(origin)
-                precondition(rows.filter { $0.parent == parent }.count == (expanded.contains(parent) ? 1 : 0))
+            for parent in sources {
+                let count = parent == .source(.mine) ? 1 : 2
+                precondition(rows.filter { $0.parent == parent }.count == (expanded.contains(parent) ? count : 0))
             }
         }
         print("PASS unique sidebar rows under all 16 disclosure combinations")
@@ -841,7 +892,7 @@ import ImageIO
         let dsh = AgentSource.deepseek.source(in:places)
         let initial = await scanner.scan(destination:archive,copyNew:false)
         check(initial.statuses[dsh.id]?.state == .installed && initial.skills.isEmpty,"installed with no skills")
-        let agents = AgentSource.allCases.filter { ![.codex,.shared,.cowork,.claude,.gemini].contains($0) }
+        let agents = AgentSource.allCases.filter { ![.codex,.shared,.cowork,.claude,.gemini,.agentHub].contains($0) }
         for agent in agents {
             let path = agent.folder(in:places).pathComponents.dropFirst(home.pathComponents.count).joined(separator:"/")
             try make(path + "/example/SKILL.md","test-" + agent.rawValue.lowercased())
@@ -883,13 +934,13 @@ import ImageIO
         check(first.skills.first(where:{$0.name == "report"})?.copyPrefix == "请使用「report」技能，","natural prefix")
         check(!first.pending && first.messages.isEmpty,"no sync")
         let later = Date().addingTimeInterval(172800)
-        let imported = await scanner.scan(destination:archive,copyNew:false,now:later,knownDates:[:],importingSources:true)
+        let imported = await scanner.scan(destination:archive,copyNew:false,now:later,knownDates:[:],importingSources:[.deepseek])
         check(imported.skills.first(where:{$0.name == "report"})?.addedAt ?? later < later,"import installation date")
         let custom = dsh.folder.standardizedFileURL
         defaults.set([custom.path],forKey:"customSkillSources")
         let oldID = "external:folder:\(custom.path)/example"
         let preserved = await scanner.scan(destination:archive,copyNew:false,knownDates:[oldID:.distantPast],
-                                           preferences:ScanPreferences(defaults:defaults),importingSources:true)
+                                           preferences:ScanPreferences(defaults:defaults),importingSources:[.deepseek])
         let carried = preserved.skills.filter {$0.name == "test-deepseek"}.map(\.id)
         check(carried == [oldID],"legacy custom ID \(carried) expected \(oldID) aliases \(preserved.aliases)")
         print("PASS multi-agent discovery, shared roots, standalone validation, nested skills and duplicate installations")
@@ -931,6 +982,90 @@ import ImageIO
         let last = await client.last
         check(count == 1 && last?.name == "new-task","existing skills must not be sent on upgrade")
         print("PASS AI baseline on source upgrade, persisted exclusion and later automatic recognition")
+    }
+
+    @MainActor static func checkSoftwareSources() async throws {
+        let fm = FileManager.default
+        let home = fm.temporaryDirectory.appending(path:UUID().uuidString,directoryHint:.isDirectory)
+        let suite = UUID().uuidString
+        let defaults = UserDefaults(suiteName:suite)!
+        defer {try? fm.removeItem(at:home); defaults.removePersistentDomain(forName:suite)}
+        let places = Locations(home:home)
+        let scanner = LibraryScanner(locations:places,guide:[:])
+        func check(_ ok:Bool,_ label:String) {
+            guard ok else {print("FAIL software source: \(label)");exit(1)}
+        }
+        func write(_ name:String,_ text:String) throws {
+            let file = home.appending(path:name)
+            try fm.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try text.write(to:file,atomically:true,encoding:.utf8)
+        }
+        func add(_ path:String,_ name:String) throws {
+            try write(path + "/SKILL.md","---\nname: \(name)\ndescription: test\nalias: 测试技能\n---\nTest")
+        }
+        let user = ".agent-hub/users/one"
+        let worker = user + "/digital-workers/123/skills"
+        try add(user + "/skills/base","base")
+        try write(user + "/skills/.builtin-skills-sync-stamp","1.0:build\nbase\n")
+        try add(user + "/skills/list","list")
+        try write(user + "/skills/list/.version.json",#"{"skillName":"商品清单","installedAt":1}"#)
+        try add(worker + "/list","list")
+        try write(worker + "/list/.version.json",#"{"skillName":"商品清单","installedAt":2}"#)
+        try add(worker + "/media","media")
+        try add(".agent-hub/users/two/skills/media","media")
+        try write(".agent-hub/users/two/skills/media/tool.py","different")
+        try add(user + "/skill-packages/prod/19/v1/extra","cache")
+        try add(user + "/workspace/skills/private","workspace")
+        try add(user + "/skills/doc/nested","nested")
+        try fm.createSymbolicLink(at:home.appending(path:worker+"/outside"),
+                                  withDestinationURL:home.appending(path:user+"/workspace/skills/private"))
+        try add(".codex/skills/.system/creator","creator")
+        try add(".codex/plugins/cache/vendor/pdf/1/skills/read","read")
+        try add(".codex/skills/grok-fan","grok-voice")
+        let plugin = "plugins/grok-voice"
+        try write(plugin+"/.cursor-plugin/plugin.json",#"{"name":"grok-voice"}"#)
+        try add(plugin+"/skills/voice","voice")
+        try fm.createSymbolicLink(at:places.codex.appending(path:"voice"),withDestinationURL:home.appending(path:plugin+"/skills/voice"))
+        try fm.createDirectory(at:places.defaultLibrary,withIntermediateDirectories:true)
+        let keys = MemoryKeys(), client = StubModel()
+        defaults.set(["legacy"],forKey:"ai.importedSources.v1")
+        let ai = AIRecognition(defaults:defaults,keys:keys,client:client)
+        try await ai.save(AIOptions(),entered:"test-credential",enable:true)
+        let known = ["mine:voice":Date.distantPast]
+        let first = await scanner.scan(destination:places.defaultLibrary,copyNew:false,knownDates:known,
+                                       importingSources:ai.sourcesToImport)
+        let app = SkillSoftware.tool(.agentHub)
+        let members = first.skills.filter {Scope.software(app).includes($0,favorites:[])}
+        check(first.skills.count == 8 && members.count == 4 && first.statuses["agentHub"]?.count == 4,"installed roots only")
+        check(members.allSatisfy { $0.installations.allSatisfy { $0.personalRoot == nil } },"read only")
+        check(members.allSatisfy { $0.identifier == $0.name },"no store prefix on skill identifiers")
+        check(members.filter { $0.navigationScope == .softwareSection(app,.system) }.map(\.name) == ["base"],"builtin")
+        check(members.filter { $0.name == "media" && $0.sourceTitle == "测试技能" }.count == 2,"different scripts")
+        check(Search.matching("商品清单",in:members).first?.installations.count == 2,"store title and shared copies")
+        check(first.skills.filter { $0.software == .tool(.codex) }.count == 2,"Codex")
+        let voice = first.skills.first { $0.navigationScope == .softwareSection(.grok,.plugin) }
+        check(voice?.id == "mine:voice" && voice?.addedAt == .distantPast && voice?.installations.first?.personalRoot == nil,
+              "linked Grok plugin retains ID and date")
+        check(first.skills.filter { $0.origin == .mine }.map(\.name) == ["grok-voice"],"no name-only reassignment")
+        ai.recordSourceUpgrade(members,knownDates:known)
+        let next = AIRecognition(defaults:defaults,keys:keys,client:client)
+        next.sync(members) {}
+        while next.processing {await Task.yield()}
+        let initialCalls = await client.count
+        check(initialCalls == 0 && next.sourcesToImport.isEmpty &&
+              defaults.stringArray(forKey:"ai.importedSources.v1")?.contains("legacy") == true,"no paid backfill")
+        try add(worker+"/later","later")
+        let refreshed = await scanner.scan(destination:places.defaultLibrary,copyNew:false,knownDates:known,
+                                           aliases:first.aliases,importingSources:next.sourcesToImport)
+        next.sync(refreshed.skills.filter {$0.software == app}) {}
+        while next.processing {await Task.yield()}
+        let calls = await client.count
+        check(calls == 1 && refreshed.skills.count == 9,"later install")
+        var prefs = ScanPreferences()
+        prefs.setEnabled(false,for:AgentSource.agentHub.source(in:places))
+        let off = await scanner.scan(destination:places.defaultLibrary,copyNew:false,preferences:prefs)
+        check(off.statuses["agentHub"]?.state == .disabled && off.skills.count == 4,"source toggle")
+        print("PASS Agent Hub built-ins, worker boundaries, deduplication, upgrade and Grok software grouping")
     }
 
     static func checkPluginGroups() async throws {
@@ -1177,6 +1312,7 @@ import ImageIO
         checkLaunchPosition()
         do {try await checkSkillRemoval()} catch {print("FAIL personal skill removal",error); exit(1)}
         checkPromptWaterfall()
+        try checkPromptPreview()
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("GBY-test-"+UUID().uuidString)
         let config = Locations(home:root)
@@ -1189,6 +1325,7 @@ import ImageIO
         try await checkManualAI()
         try await checkSources(guide)
         try await checkToolSources()
+        try await checkSoftwareSources()
         try await checkPluginGroups()
         let app = LibraryScanner(locations:config,guide:guide)
         func add(_ dir:URL, _ name:String, desc:String="一项测试技能") throws {
