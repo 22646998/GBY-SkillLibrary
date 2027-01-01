@@ -226,6 +226,10 @@ struct SkillInstallation: Equatable, Sendable, Identifiable {
     let sourceID: String
     let title: String
     let file: URL
+    // Only personal installations get a deletion boundary. A merged card can
+    // also contain a system or plug-in installation, which must stay read-only.
+    var personalRoot: URL?
+    var libraryCopy: URL?
     var id: String { sourceID + "|" + file.path }
     var path: URL { file.lastPathComponent == "SKILL.md" ? file.deletingLastPathComponent() : file }
 }

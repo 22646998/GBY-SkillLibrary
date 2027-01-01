@@ -5,6 +5,7 @@ import SwiftUI
 struct CardPop: ViewModifier {
     let index: Int
     let presented: Bool
+    var threshold = 0.5
     @State private var inViewport = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -15,7 +16,6 @@ struct CardPop: ViewModifier {
         // a delay based on the item's position in the library.
         let delay = Double(min(index, 10)) * 0.05
         let visible = presented || reduceMotion
-        let threshold = 0.5
         content
             .animation(reduceMotion ? nil : spring.delay(delay)) { card in
                 card.scaleEffect(visible ? 1 : 0.8).offset(y: visible ? 0 : 12)

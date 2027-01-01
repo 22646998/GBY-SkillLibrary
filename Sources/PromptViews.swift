@@ -8,12 +8,42 @@ struct PromptList: View {
     @Bindable var library: Library
     let focus: FocusState<Bool>.Binding
     let contentWidth: CGFloat
+    let waterfall: WaterfallNavigation<UUID>?
+    @State private var ratios: [PromptImage:CGFloat] = [:]
 
     var body: some View {
+        let covers = waterfall == nil ? [] : library.promptResults.compactMap { $0.images.first }
+        Group {
+            if covers.allSatisfy({ratios[$0] != nil}) {
+                cards
+            } else {
+                ProgressView().controlSize(.small).frame(maxWidth:.infinity,maxHeight:.infinity)
+            }
+        }
+        .task(id:covers) {
+            let missing = Set(covers.filter {ratios[$0] == nil})
+            guard !missing.isEmpty else {return}
+            let shelf = library.shelf
+            let sizes = await Task.detached(priority:.userInitiated) {
+                Dictionary(uniqueKeysWithValues:missing.map { image in
+                    (image,PromptImage.coverRatio(at:shelf.url(image)))
+                })
+            }.value
+            guard !Task.isCancelled else {return}
+            ratios.merge(sizes) {_,new in new}
+        }
+    }
+
+    private var cards: some View {
         LibraryCards(items:library.promptResults,selection:$library.selectedPrompt,columns:1,focus:focus,
-                     contentWidth:contentWidth) { entry in
-            PromptCard(entry:entry,imageURL:entry.images.first.map {library.shelf.url($0)})
-                .help(entry.displayTitle)
+                     contentWidth:contentWidth,waterfall:waterfall) { entry in
+            let imageURL = entry.images.first.map {library.shelf.url($0)}
+            if waterfall != nil {
+                PromptTile(entry:entry,imageURL:imageURL,ratio:entry.images.first.flatMap {ratios[$0]} ?? 1)
+                    .help(entry.displayTitle)
+            } else {
+                PromptCard(entry:entry,imageURL:imageURL).help(entry.displayTitle)
+            }
         } accessory: { _ in
             EmptyView()
         } menu: { entry in
@@ -25,6 +55,39 @@ struct PromptList: View {
                 }
             ]
         }
+    }
+}
+
+private struct PromptTile: View {
+    let entry: LibraryPrompt
+    let imageURL: URL?
+    let ratio: CGFloat
+    @State private var visible = false
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:10) {
+            if let imageURL {
+                // Reserve space before decoding so cards stay put as the user scrolls.
+                Color.white.aspectRatio(min(3,max(0.6,ratio)),contentMode:.fit)
+                    .overlay {
+                        if visible {PromptThumbnail(url:imageURL,bytes:nil,edge:nil)}
+                    }
+                    .accessibilityHidden(true)
+            }
+            Text(verbatim:entry.displayTitle)
+                .font(.system(size:14,weight:.regular)).lineLimit(2)
+                .fixedSize(horizontal:false,vertical:true)
+                .padding(.horizontal,5)
+            if imageURL == nil {
+                Text(verbatim:entry.summary ?? entry.text)
+                    .font(.callout).foregroundStyle(Color.secondary).lineLimit(5)
+                    .fixedSize(horizontal:false,vertical:true)
+                    .padding(.horizontal,5)
+            }
+        }
+        .frame(maxWidth:.infinity,alignment:.leading)
+        .padding(9).padding(.bottom,5).padding(.top,imageURL == nil ? 5 : 0)
+        .onScrollVisibilityChange(threshold:0.01) {visible = $0}
     }
 }
 
@@ -122,7 +185,7 @@ struct PromptContent: View {
 struct PromptThumbnail: View {
     let url: URL
     let bytes: Data?
-    let edge: CGFloat
+    let edge: CGFloat?
     @State private var thumbnail: NSImage?
     @State private var failed = false
     var body: some View {
@@ -143,6 +206,7 @@ struct PromptThumbnail: View {
             thumbnail = nil
             let sourceURL = url
             let sourceData = bytes
+            let maxPixels = edge == nil ? 760 : 360
             let cg = await Task.detached(priority:.userInitiated) { () -> CGImage? in
                 let source: CGImageSource?
                 if let sourceData {
@@ -154,7 +218,7 @@ struct PromptThumbnail: View {
                 return CGImageSourceCreateThumbnailAtIndex(source,0,[
                     kCGImageSourceCreateThumbnailFromImageAlways:true,
                     kCGImageSourceCreateThumbnailWithTransform:true,
-                    kCGImageSourceThumbnailMaxPixelSize:360
+                    kCGImageSourceThumbnailMaxPixelSize:maxPixels
                 ] as CFDictionary)
             }.value
             guard !Task.isCancelled else {return}

@@ -20,7 +20,7 @@ extension Skill {
 }
 
 enum Panel: Identifiable {
-    case edit(Skill), original(Skill)
+    case edit(Skill), original(Skill), deleteSkill(Skill)
     case rename(Scope), newSkillCategory(Origin)
     case prompt(Skill, PersonalPrompt?)
     case editCategory(PromptCategory?)
@@ -31,6 +31,7 @@ enum Panel: Identifiable {
         case .edit(let s): "edit" + s.id
         case .editCategory(let item): "category:" + (item?.id.uuidString ?? "new")
         case .original(let s): "original" + s.id
+        case .deleteSkill(let s): "deleteSkill:" + s.id
         case .prompt(let skill,let item): "prompt:" + skill.id + ":" + (item?.id.uuidString ?? "new")
         }
     }
@@ -99,6 +100,17 @@ final class Library {
     var panel: Panel?
     var pendingReview:AIReviewPlan?
     var preferencePage = PreferencePage.general
+    let updates: AppUpdates
+    var editingModelSettings = false
+    var updateBlocker: String? {
+        if promptDraft != nil || writingPrompt || panel != nil || pendingReview != nil || editingModelSettings {
+            return "请先保存或结束当前编辑，再点「立即更新」。"
+        }
+        if busy || recognition.processing || preparingLanguages || needsSetup {
+            return "正在处理任务，请完成后再更新。"
+        }
+        return nil
+    }
     var active: Skill? {
         guard !isPromptMode, let selection else {return nil}
         return filtered.first { $0.id == selection }
@@ -162,6 +174,8 @@ final class Library {
         }
     }
     @ObservationIgnored private let iconLookup = ThiingsLookup()
+    @ObservationIgnored private var iconSubjects = [String:ThiingsMatcher.Subject]()
+    @ObservationIgnored private var iconChoices = [String:ThiingsMatcher.Choices]()
     @ObservationIgnored private var extraIcons = [String:CardArtwork]()
     @ObservationIgnored private var iconTask: Task<Void,Never>?
     @ObservationIgnored private var retryIcons = Date.distantFuture
@@ -202,6 +216,7 @@ final class Library {
     init(defaults d: UserDefaults = .standard, promptFolder: URL? = nil, locations: Locations = .local) {
         defaults = d
         self.locations = locations
+        updates = AppUpdates(defaults:d)
         recognition = AIRecognition(defaults:d)
         let storage = LibraryStorage(defaults:d,locations:locations)
         needsSetup = storage.needsSetup
@@ -251,6 +266,7 @@ final class Library {
         scope = .all
         defaults.set(true,forKey:LibraryStorage.setupKey)
         needsSetup = false
+        Task {await updates.checkIfDue()}
         if chosen != nil {backupSettings()}
     }
 
@@ -260,6 +276,12 @@ final class Library {
         if !portableSettings.isEmpty {backupSettings()}
         if showPrompts { scope = .promptShelf }
         watch()
+        Task { [weak self] in
+            while let updates = self?.updates {
+                if self?.needsSetup == false {await updates.checkIfDue()}
+                do {try await Task.sleep(for:.seconds(900))} catch {return}
+            }
+        }
         Task { [weak self] in
             await self?.refresh()
             while !Task.isCancelled {
@@ -303,6 +325,7 @@ final class Library {
 
     func requestScan(){ Task {await refresh()} }
     func refresh() async {
+        guard updates.phase != .restarting else {return}
         if busy {needsScan=true;return}
         busy=true
         defer {busy=false; if needsScan {needsScan=false;requestScan()} }
@@ -329,7 +352,6 @@ final class Library {
                 knownDates = dates
                 defaults.set(dates,forKey:Self.datesKey)
             }
-            matchNewIcons()
             updateRecognition()
         } else if onlineIcons && Date() >= retryIcons {
             matchNewIcons()
@@ -378,17 +400,42 @@ final class Library {
         dictionary[item.name] == nil && (item.singleFile != nil || dictionary[item.folder.lastPathComponent] == nil)
     }
 
+    private func assignIcons(to rows: inout [Skill]) {
+        var subjects = [String:ThiingsMatcher.Subject]()
+        for i in rows.indices {
+            let row = rows[i]
+            if let fixed = CardArtwork.artwork(for:row) {
+                rows[i].artwork = fixed
+            } else if CardArtwork.cards.isEmpty,
+                      let icon = IconDirectory.bundled.skills[row.name] ?? IconDirectory.bundled.skills[row.folder.lastPathComponent] {
+                rows[i].artwork = CardArtwork(file:icon,size:56)
+            } else {
+                subjects[row.id] = ThiingsMatcher.Subject(row)
+            }
+        }
+        if subjects != iconSubjects {
+            iconChoices = iconChoices.filter { subjects[$0.key] != nil }
+            for (id,subject) in subjects where iconSubjects[id] != subject {
+                iconChoices[id] = subject.choices
+            }
+            iconSubjects = subjects
+            extraIcons = CardArtwork.localMatches(iconChoices)
+            matchNewIcons()
+        }
+        for i in rows.indices {
+            if let art = extraIcons[rows[i].id] {rows[i].artwork = art}
+        }
+    }
+
     private func matchNewIcons() {
         guard !CardArtwork.cards.isEmpty else {return}
         iconTask?.cancel()
         retryIcons = .distantFuture
-        let needsIcon = base.filter { CardArtwork.artwork(for:$0) == nil }
-        extraIcons = extraIcons.filter { key,_ in needsIcon.contains { $0.id == key } }
-        guard !needsIcon.isEmpty else {return}
-        iconTask = Task { [weak self,iconLookup,onlineIcons] in
-            let found = await iconLookup.resolve(needsIcon,online:onlineIcons)
+        guard !iconChoices.isEmpty else {return}
+        iconTask = Task { [weak self,iconLookup,onlineIcons,iconChoices] in
+            let found = await iconLookup.resolve(iconChoices,online:onlineIcons)
             guard !Task.isCancelled, let self else {return}
-            retryIcons = Date().addingTimeInterval(found.count == needsIcon.count ? 86400 : 900)
+            retryIcons = Date().addingTimeInterval(found.count == iconChoices.count ? 86400 : 900)
             if extraIcons != found {
                 extraIcons = found
                 rebuild()
@@ -452,7 +499,7 @@ final class Library {
     }
 
     func rebuild() {
-        skills = base.map { raw in
+        var rows = base.map { raw in
             var row = raw
             row.invocationFormat = invocationFormat
             if let recognized = recognition.guide(for:raw) {
@@ -464,9 +511,10 @@ final class Library {
                     row.guide = Chinese.draft(raw)
                 }
             }
-            row.artwork = CardArtwork.artwork(for:raw) ?? extraIcons[raw.id] ?? CardArtwork.fallback(for:row)
             return row.applying(annotations[raw.id],sidebar:sidebarPreferences)
         }
+        assignIcons(to:&rows)
+        skills = rows
         var c: [Scope:Int] = [.all:skills.count]
         for row in skills {
             c[.source(row.origin),default:0]+=1
@@ -714,6 +762,35 @@ final class Library {
             updateList()
         } catch { shelfError = error.localizedDescription }
     }
+    func removalPlan(for skill:Skill) async throws -> SkillRemoval {
+        try await scanner.removalPlan(for:skill,destination:destination,preferences:scanPreferences)
+    }
+
+    func deleteSkill(_ skill:Skill, confirmed:SkillRemoval) async throws {
+        guard case .deleteSkill(let target) = panel, target.id == skill.id,
+              skill.origin == .mine, updates.phase != .restarting else {throw SkillRemovalError.changed}
+        do {
+            try await scanner.trashSkill(skill,confirmed:confirmed,destination:destination,preferences:scanPreferences)
+        } catch {
+            requestScan()
+            throw error
+        }
+        // Only drop the card after every confirmed file was moved. Personal
+        // notes and saved usage text are separate from the installation.
+        favorites.remove(skill.id)
+        defaults.set(Array(favorites),forKey:"favorites")
+        cardOrder.removeSkill(skill.id)
+        cardOrder.save(to:defaults)
+        knownDates?[skill.id] = nil
+        defaults.set(knownDates,forKey:Self.datesKey)
+        base.removeAll { $0.id == skill.id }
+        updateRecognition()
+        backupSettings()
+        panel = nil
+        showFeedback("「\(skill.guide.title)」已移到废纸篓",symbol:"trash")
+        requestScan()
+    }
+
     func toggle(_ row:Skill) {
         if !favorites.insert(row.id).inserted {favorites.remove(row.id)}
         defaults.set(Array(favorites),forKey:"favorites")

@@ -22,7 +22,7 @@ enum PreferencePage: String, CaseIterable, Identifiable {
     }
     var subtitle: String {
         switch self {
-        case .general: "调整用法复制格式，查看后台运行状态"
+        case .general: "设置复制格式、后台同步和软件更新"
         case .sync: "管理个人技能的自动复制，查看同步目录和最近记录"
         case .sources: "选择要扫描的 Agent 和目录。相同技能只展示一次。"
         case .recognition: "为新技能和已有技能生成中文名称、用途、分类和三条用法"
@@ -42,7 +42,7 @@ struct Preferences: View {
 
     var body: some View {
         HStack(spacing:0) {
-            sidebar
+            sidebar.disabled(library.updates.installing)
             VStack(alignment:.leading,spacing:0) {
                 HStack(alignment:.top) {
                     VStack(alignment:.leading,spacing:7) {
@@ -144,6 +144,7 @@ struct Preferences: View {
                     .buttonStyle(SettingsButtonStyle())
             }
         }
+        SoftwareUpdates(library:library,updates:library.updates)
     }
 
     @ViewBuilder private var syncDetails: some View {
@@ -356,7 +357,7 @@ struct SourceSettings: View {
                 if !compact {
                     Text("可添加项目中的 .agents/skills 等目录。移除目录会停止扫描，原文件会保留。")
                         .font(.callout).foregroundStyle(Color.secondary)
-                    Text("各工具共用的技能在 Agents 共享目录单独统计。只读取本地技能文件，不运行插件。")
+                    Text("各工具共用的技能在 Agents 共享目录单独统计。扫描只读取技能文件，不运行插件。")
                         .font(.callout).foregroundStyle(Color.secondary)
                 }
             }
@@ -611,6 +612,46 @@ private struct SettingsSection<Content:View>: View {
     }
 }
 
+private struct SoftwareUpdates: View {
+    let library: Library
+    @Bindable var updates: AppUpdates
+    private var title:String {
+        if let version = updates.availableVersion {return "发现新版本 \(version)"}
+        return "当前版本 \(updates.current)"
+    }
+
+    var body: some View {
+        SettingsSection("软件更新") {
+            SettingsRow("自动检查更新",icon:"download",detail:"每天检查一次 GitHub 正式版，点击「立即更新」后才会下载。") {
+                Toggle("自动检查更新",isOn:$updates.automatic)
+                    .labelsHidden().toggleStyle(SettingsSwitchStyle())
+                    .disabled(updates.installing)
+                    .onChange(of:updates.automatic) {Task {await updates.checkIfDue()}}
+            }
+            Divider()
+            SettingsRow(title,icon:"package",detail:updates.status) {
+                if updates.phase != .idle {
+                    ProgressView().controlSize(.small).accessibilityLabel(updates.status)
+                } else {
+                    HStack(spacing:12) {
+                        if updates.availableVersion != nil || updates.issue != nil {
+                            Link("发行页 ↗",destination:AppRelease.releases).font(.callout)
+                        }
+                        if updates.availableVersion != nil {
+                            Button("立即更新") {
+                                Task {await updates.install {library.updateBlocker}}
+                            }.buttonStyle(SettingsButtonStyle())
+                        } else {
+                            Button("检查更新") {Task {await updates.check()}}
+                                .buttonStyle(SettingsButtonStyle())
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private struct SettingsRow<Control:View>: View {
     let title: String
     let icon: String
@@ -835,6 +876,9 @@ private struct AISettings: View {
             .disabled(ai.reviewing)
         }
         .disabled(operation != nil)
+        .onChange(of:changed || operation != nil,initial:true) {
+            library.editingModelSettings = changed || operation != nil
+        }
         .onChange(of:draft) {resetNotice()}
         .onChange(of:draft.provider) {fetchedModels = nil}
         .alert("从钥匙串移除密钥？",isPresented:$confirmingRemoval) {
@@ -844,6 +888,7 @@ private struct AISettings: View {
             Text("将移除当前服务的密钥。如果该服务正在使用，自动识别会同时关闭。")
         }
         .onDisappear {
+            library.editingModelSettings = false
             operation?.cancel()
             key = ""
         }

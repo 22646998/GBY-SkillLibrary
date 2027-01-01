@@ -17,11 +17,15 @@ struct CardArtwork: Decodable, Sendable, Equatable {
         cards[skill.name] ?? cards[skill.folder.lastPathComponent] ?? skill.guide.artworkFile.flatMap { byFile[$0] }
     }
 
-    static func fallback(for skill: Skill) -> CardArtwork {
-        for candidate in ThiingsMatcher.candidates(for:skill) {
-            if let art = byFile[candidate] {return art}
-        }
-        return generic
+    static let localImages: [String:CardArtwork] = {
+        if !cards.isEmpty {return byFile}
+        return Dictionary(uniqueKeysWithValues:IconCatalog.bundled.options.map {
+            ($0.id,CardArtwork(file:$0.id,size:56))
+        })
+    }()
+
+    static func localMatches(_ choices:[String:ThiingsMatcher.Choices]) -> [String:CardArtwork] {
+        ThiingsMatcher.assign(choices) { localImages[$0] != nil }.compactMapValues { localImages[$0] }
     }
 }
 
