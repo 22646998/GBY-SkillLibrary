@@ -128,9 +128,9 @@ xcodebuild -project GBYSkillLibrary.xcodeproj -scheme GBYSkillLibrary -configura
 
 侧栏、设置和常用操作使用 [Kubai Icons](https://icons.kubai.design/) 「双色」图标的「多色」模式。蓝、紫、粉、橙、绿五种主色按图标名分配，浅色部分由主色按 40% 与白色混合。更换图标时，网格预览会避开左侧和上方的相邻颜色，选用后在界面中显示该图标的独立配色。删除操作保留红色警示。技能卡片右上角保留实心圆角收藏星。
 
-工具栏的侧栏开关使用深色 `#091D34` 线性图标，「新建提示词」「继续编辑」和「保存」使用白色线性图标，线宽均为 1.5 px（24 网格）。将鼠标移到目录行或按钮上可看到对应动效。图标遵循 macOS「减弱动态效果」设置。搜索框使用浅灰底和细描边，按 ⌘F 聚焦，按 Esc 清空。
+侧栏开关、设置、关闭、新增用法、复制技能名和复制用法使用线性图标。「新建提示词」「继续编辑」和「保存」使用白色线性图标。线宽均为 1.5 px（24 网格）。将鼠标移到目录行或按钮上可看到对应动效。图标遵循 macOS「减弱动态效果」设置。搜索框使用浅灰底和细描边，按 ⌘F 聚焦，按 Esc 清空。
 
-「设置 → 图标与语言 → 界面图标来源」可打开图标库。项目在 `Vendor/KubaiIcons` 内置 SwiftUI 渲染代码、934 枚双色动效图标及 4 枚线性动效图标，离线可用。原有的 1,003 枚分层图标继续用于技能卡片回退和没有双色版本的自定义分类。技能图标索引见 `Resources/Kubai/index.json` 和 `Resources/Kubai/catalog.json`。
+「设置 → 图标与语言 → 界面图标来源」可打开图标库。项目在 `Vendor/KubaiIcons` 内置 SwiftUI 渲染代码、934 枚双色动效图标及 8 枚线性动效图标，离线可用。原有的 1,003 枚分层图标继续用于技能卡片回退和没有双色版本的自定义分类。技能图标索引见 `Resources/Kubai/index.json` 和 `Resources/Kubai/catalog.json`。
 
 DMG 版内置 [Thiings](https://www.thiings.co/) 的 3D 技能图标，可在「设置 → 图标与语言」选择是否联网匹配新图标。Thiings 图标不适用本项目的 MIT 许可，不得作为独立素材再分发。商用前请核对 [Thiings 的授权条款](https://www.thiings.co/terms)。
 
