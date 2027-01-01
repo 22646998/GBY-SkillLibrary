@@ -443,6 +443,7 @@ final class AIRecognition {
     private static let settingsKey = "ai.profile.v1"
     private static let cacheKey = "ai.guides.v1"
     private static let importedKey = "ai.importedSources.v1"
+    private static let agentHubBaselineKey = "ai.agentHubImported.v1"
 
     private var profile: Profile
     private let defaults: UserDefaults
@@ -565,11 +566,20 @@ final class AIRecognition {
 
     // Enlarging the scan area must not silently put existing installations
     // into the paid automatic queue. Manual reviews still work for these IDs.
-    var needsSourceBaseline:Bool {defaults.object(forKey:Self.importedKey) == nil}
+    var sourcesToImport:Set<AgentSource> {
+        if defaults.object(forKey:Self.importedKey) == nil {return Set(AgentSource.allCases)}
+        return defaults.bool(forKey:Self.agentHubBaselineKey) ? [] : [.agentHub]
+    }
     func recordSourceUpgrade(_ rows:[Skill], knownDates:[String:Date]?) {
-        guard needsSourceBaseline else {return}
-        let imported = rows.filter {enabled && knownDates?[$0.id] == nil && $0.fromExpandedSources}.map(\.id)
+        let sources = sourcesToImport
+        guard !sources.isEmpty else {return}
+        // An account may only become readable after login or enabling its source.
+        let hasHub = rows.contains { $0.installations.contains { $0.sourceID == AgentSource.agentHub.rawValue } }
+        if !hasHub && defaults.object(forKey:Self.importedKey) != nil {return}
+        var imported = defaults.stringArray(forKey:Self.importedKey) ?? []
+        imported += rows.filter {enabled && knownDates?[$0.id] == nil && $0.isImported(from:sources)}.map(\.id)
         defaults.set(imported,forKey:Self.importedKey)
+        if hasHub {defaults.set(true,forKey:Self.agentHubBaselineKey)}
     }
 
     func sync(_ rows:[Skill],automatic:(Skill) -> Bool = {_ in true},retry:Bool = false,

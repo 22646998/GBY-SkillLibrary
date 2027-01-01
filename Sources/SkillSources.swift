@@ -3,7 +3,7 @@ import Foundation
 // These are search locations, not commands. A plug-in container is only inspected
 // at its known package boundaries, never walked like a folder of loose skills.
 enum SourceLayout: Equatable, Sendable {
-    case skills, cache, extensions, profiles, cowork
+    case skills, cache, extensions, profiles, cowork, agentHub
 }
 
 struct ScanRoot: Equatable, Sendable {
@@ -30,10 +30,10 @@ private struct AgentSpec {
     }
 }
 
-enum AgentSource: String, CaseIterable, Sendable {
+enum AgentSource: String, CaseIterable, Codable, Sendable {
     case codex, claude, cursor, gemini, opencode, shared
     case deepseek, cowork, copilot, kimi, qwen, trae, traeCN, codebuddy, lingma, qoder, codearts
-    case antigravity, windsurf, devin, cline, roo, kilo, kiro, continueDev, pi, openclaw, hermes, astrbot
+    case antigravity, windsurf, devin, cline, roo, kilo, kiro, continueDev, pi, openclaw, hermes, astrbot, agentHub
 
     private var spec: AgentSpec {
         switch self {
@@ -76,6 +76,7 @@ enum AgentSource: String, CaseIterable, Sendable {
                               extra:[(".openclaw/workspace/skills",.skills),(".openclaw/extensions",.extensions)])
         case .hermes: .init("Hermes Agent",".hermes/skills",icon:"bot",command:"hermes")
         case .astrbot: .init("AstrBot",".astrbot/data/skills",icon:"bot")
+        case .agentHub: .init("生意管家",".agent-hub/users",icon:"store",app:"生意管家")
         }
     }
 
@@ -132,13 +133,19 @@ struct ScanSource: Identifiable, Equatable, Sendable {
     var additional: [ScanRoot] = []
 
     var roots: [ScanRoot] {
-        [ScanRoot(url:folder,layout:agent == .cowork ? .cowork : .skills)] + additional
+        let layout: SourceLayout = switch agent {
+        case .cowork: .cowork
+        case .agentHub: .agentHub
+        default: .skills
+        }
+        return [ScanRoot(url:folder,layout:layout)] + additional
     }
     var id: String { agent?.rawValue ?? "folder:" + folder.path }
     var title: String { agent?.title ?? folder.lastPathComponent }
     var icon: String { agent?.icon ?? "folder" }
     var pathLabel: String {
         if agent == .cowork {return "Claude 桌面版 · Cowork 插件技能"}
+        if agent == .agentHub {return "账号和数字员工的已安装技能 · 只读"}
         let path = (folder.path as NSString).abbreviatingWithTildeInPath
         if additional.contains(where:{$0.layout != .skills}) {return path + " · 含插件技能"}
         return additional.isEmpty ? path : path + " 等 \(roots.count) 个目录"

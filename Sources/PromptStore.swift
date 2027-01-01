@@ -37,15 +37,31 @@ struct PromptImage: Identifiable, Codable, Equatable, Hashable, Sendable {
         return id.uuidString + "." + safe
     }
 
+    static func source(at url:URL, bytes:Data?) -> CGImageSource? {
+        if let bytes {return CGImageSourceCreateWithData(bytes as CFData,nil)}
+        return CGImageSourceCreateWithURL(url as CFURL,nil)
+    }
+
     // Read only the image header. The thumbnail decoder also applies EXIF rotation.
-    static func coverRatio(at url:URL) -> CGFloat {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL,nil),
+    static func pixelSize(at url:URL, bytes:Data? = nil) -> CGSize? {
+        guard let source = source(at:url,bytes:bytes),
               let info = CGImageSourceCopyPropertiesAtIndex(source,0,nil) as? [CFString:Any],
               let width = info[kCGImagePropertyPixelWidth] as? CGFloat,
               let height = info[kCGImagePropertyPixelHeight] as? CGFloat,
-              width > 0, height > 0 else {return 1}
+              width > 0, height > 0 else {return nil}
         let orientation = info[kCGImagePropertyOrientation] as? Int ?? 1
-        return (5...8).contains(orientation) ? height / width : width / height
+        return (5...8).contains(orientation) ? CGSize(width:height,height:width) : CGSize(width:width,height:height)
+    }
+
+    static func coverRatio(at url:URL) -> CGFloat {
+        guard let size = pixelSize(at:url) else {return 1}
+        return size.width / size.height
+    }
+
+    // One image pixel per display pixel, unless the column is narrower.
+    static func detailSize(pixels:CGSize, displayScale:CGFloat, maxWidth:CGFloat) -> CGSize {
+        let width = min(pixels.width / displayScale, maxWidth)
+        return CGSize(width:width,height:width * pixels.height / pixels.width)
     }
 }
 
@@ -68,6 +84,10 @@ struct LibraryPrompt: Identifiable, Codable, Equatable, Sendable {
 
     var canSave: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+    var hasPreviewContent: Bool {
+        canSave || !automatic || !images.isEmpty ||
+            !(summary ?? "").trimmingCharacters(in:.whitespacesAndNewlines).isEmpty
     }
     var automatic: Bool { title.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty }
     var displayTitle: String { automatic ? generatedTitle ?? "未命名提示词" : title }

@@ -5,6 +5,7 @@ extension Color {
     // The project uses #091D34 for black, including primary text and active controls.
     static let libraryBlack = Color(.sRGB,red:9/255,green:29/255,blue:52/255)
     static let libraryPane = Color(white:0.97)
+    static let toolbarFill = Color(.sRGB,red:241/255,green:243/255,blue:246/255)
 }
 
 extension View {
@@ -44,13 +45,14 @@ struct GBYApp: App {
                     .disabled(library.panel != nil || library.needsSetup)
             }
             CommandMenu("技能") {
+                let showingPrompt = library.isPromptMode || library.newPromptDraft != nil
                 Button("搜索") { searchRequest += 1 }.keyboardShortcut("f").disabled(library.panel != nil)
                 Button("重新扫描技能"){library.refreshSkills()}.keyboardShortcut("r")
                     .disabled(library.refreshingSkills)
                 SyncSettingsButton(library:library) {Text("同步详情")}
                     .keyboardShortcut("r",modifiers:[.shift,.command])
                 Divider()
-                Button(library.isPromptMode ? "复制提示词" : "复制用法") {
+                Button(showingPrompt ? "复制提示词" : "复制用法") {
                     if let item=library.currentPrompt {library.copy(item.text,message:"提示词已复制")}
                     else if let item=library.active {library.copy(item.exampleToCopy,message:"用法已复制")}
                 }.keyboardShortcut("c",modifiers:[.shift,.command]).disabled(library.active==nil && library.currentPrompt==nil)
@@ -60,7 +62,7 @@ struct GBYApp: App {
                 Button("收藏或取消收藏") {
                     if let item=library.active {library.toggle(item)}
                 }.keyboardShortcut("d").disabled(library.active==nil)
-                Button(library.isPromptMode ? "编辑提示词" : "编辑中文资料…") {
+                Button(showingPrompt ? "编辑提示词" : "编辑中文资料…") {
                     if let item=library.currentPrompt {library.beginPrompt(item)}
                     else if let item=library.active {library.panel = .edit(item)}
                 }.keyboardShortcut("e").disabled(!library.canBeginPrompt || (library.active==nil && library.currentPrompt==nil))
@@ -103,23 +105,19 @@ struct LibraryBrand: View {
     }
 }
 
-// Keep a weak reference to this popover only. The main library may be closed.
-private struct MenuWindowAnchor: NSViewRepresentable {
-    final class Reference {weak var window:NSWindow?}
-    let reference: Reference
-    final class Anchor: NSView {
-        var reference: Reference?
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            reference?.window = window
-        }
+// Resolve the window and button bounds at click time, including in popovers and sheets.
+struct MenuWindowAnchor: NSViewRepresentable {
+    @MainActor final class Reference {
+        weak var view:NSView?
+        var window:NSWindow? {view?.window}
     }
-    func makeNSView(context:Context) -> Anchor {
-        let view = Anchor()
-        view.reference = reference
+    let reference: Reference
+    func makeNSView(context:Context) -> NSView {
+        let view = NSView()
+        reference.view = view
         return view
     }
-    func updateNSView(_ view:Anchor,context:Context) {}
+    func updateNSView(_ view:NSView,context:Context) {reference.view = view}
 }
 
 private struct UpdateSettingsButton: View {
@@ -200,6 +198,7 @@ struct StatusMenu: View {
                     .background { SidebarRowBackground(selected:selected,hovered:hovered == scope) }
                     .contentShape(Rectangle())
                 }
+                .environment(\.interfaceIconHover, hovered == scope)
                 .padding(.vertical,1)
                 .accessibilityLabel(Text(verbatim:library.displayName(for:scope)))
                 .accessibilityValue("\(count)")
@@ -215,7 +214,7 @@ struct StatusMenu: View {
                 NSApp.activate(ignoringOtherApps:true)
             }) {
                 HStack(spacing:10) {
-                    LayeredIcon(name:"sync",size:24)
+                    InterfaceIcon(name:"sync",size:21)
                     VStack(alignment:.leading,spacing:2) {
                         Text(library.lastStatus).font(.system(size:12,weight:.medium))
                         if let date = library.lastScan {
@@ -227,18 +226,21 @@ struct StatusMenu: View {
                     Image(systemName:"chevron.right").font(.caption.weight(.medium)).foregroundStyle(Color.secondary)
                 }
                 .padding(.horizontal,10).frame(height:41).contentShape(Rectangle())
-            }.disabled(library.panel != nil).help("同步详情").accessibilityLabel("同步详情")
+            }.iconHoverRegion().disabled(library.panel != nil).help("同步详情").accessibilityLabel("同步详情")
             HStack(spacing:10) {
                 Button {
                     host.window?.orderOut(nil)
                     NSApp.activate(ignoringOtherApps:true)
                     openSettings()
                 } label: {
-                    HStack(spacing:6) {LayeredIcon(name:"settings",size:20);Text("设置")}
+                    HStack(spacing:6) {
+                        ToolbarLineIcon(symbol:.settings,size:18,color:.libraryBlack)
+                        Text("设置")
+                    }
                         .frame(maxWidth:.infinity).contentShape(Rectangle())
                 }
                 Button { NSApp.terminate(nil) } label: {
-                    HStack(spacing:6) {LayeredIcon(name:"power",size:20);Text("退出")}
+                    HStack(spacing:6) {InterfaceIcon(name:"power",size:18);Text("退出")}
                         .frame(maxWidth:.infinity).contentShape(Rectangle())
                 }
                 .keyboardShortcut("q").help("退出 GBY技能库  ⌘Q")
@@ -323,25 +325,27 @@ private struct RefreshNotice: View {
 }
 
 private struct DetailActions: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let library: Library
     var body: some View {
         HStack(spacing:0) {
             if let item = library.active {
-                Menu {
-                    ItemMenu(skill:item,library:library)
-                } label: { Label("更多",systemImage:"ellipsis.circle") }.menuIndicator(.hidden)
-                    .frame(width:36,height:36)
+                LibraryMenuButton(actions:{library.skillActions(item)}) {
+                    Label("更多",kubai:"circle-ellipsis",size:20)
+                }
+                    .frame(width:36,height:36).iconHoverRegion()
             }
             Button {library.refreshSkills()} label: {
-                Image(systemName:"arrow.clockwise")
-                    .symbolEffect(.rotate.clockwise,value:library.refreshSequence)
+                InterfaceIcon(name:"rotate-cw",size:20)
+                    .rotationEffect(.degrees(Double(library.refreshSequence) * 360))
+                    .animation(reduceMotion ? nil : .easeOut(duration:0.5),value:library.refreshSequence)
                     .frame(width:36,height:36).contentShape(Rectangle())
             }
+            .iconHoverRegion()
             .accessibilityLabel(library.refreshingSkills ? "正在刷新技能" : "刷新技能")
             .help("刷新技能  ⌘R").disabled(library.refreshingSkills)
         }
-        .buttonStyle(.borderless)
-        .menuStyle(.borderlessButton)
+        .buttonStyle(.plain)
         .labelStyle(ToolLabel())
         .font(.system(size:16,weight:.medium))
         .foregroundStyle(Color.libraryBlack)
@@ -349,6 +353,7 @@ private struct DetailActions: View {
         .fixedSize()
         .padding(.horizontal,1)
         .frame(height:36)
+        .background(Color.toolbarFill,in:Capsule())
     }
 
     private struct ToolLabel: LabelStyle {
@@ -358,27 +363,73 @@ private struct DetailActions: View {
     }
 }
 
-private struct DetailSearch: NSViewRepresentable {
+private struct DetailSearch: View {
     let library: Library
     let searchRequest: Int
+    @State private var focusRequest = 0
+    @State private var editing = false
 
-    final class Coordinator: NSObject, NSSearchFieldDelegate {
+    var body: some View {
+        HStack(spacing:5) {
+            InterfaceIcon(name:"search",size:18).allowsHitTesting(false)
+            SearchInput(library:library,searchRequest:searchRequest + focusRequest,editing:$editing)
+                .frame(maxWidth:.infinity)
+            if !library.query.isEmpty {
+                Button {
+                    library.query = ""
+                    focusRequest += 1
+                } label: {
+                    Image(systemName:"xmark.circle.fill")
+                        .font(.system(size:14)).foregroundStyle(.secondary)
+                        .frame(width:20,height:24).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel("清除搜索")
+            }
+        }
+        .padding(.horizontal,11)
+        .frame(height:36)
+        .background {
+            Capsule().fill(Color.toolbarFill).onTapGesture { focusRequest += 1 }
+        }
+        .overlay {
+            Capsule().strokeBorder(editing ? Color.teal.opacity(0.52) : Color.libraryBlack.opacity(0.11),lineWidth:1)
+                .allowsHitTesting(false)
+        }
+        .iconHoverRegion()
+    }
+}
+
+// The capsule owns the magnifier and clear button. A plain, intrinsic-height editor
+// keeps both placeholder and marked text centred without AppKit's search decorations.
+private struct SearchInput: NSViewRepresentable {
+    let library: Library
+    let searchRequest: Int
+    @Binding var editing: Bool
+
+    final class Coordinator: NSObject, NSTextFieldDelegate {
         let library: Library
         var request: Int
         var clickMonitor: Any?
 
-        init(_ search: DetailSearch) {
+        init(_ search: SearchInput) {
             library = search.library
             request = search.searchRequest
         }
 
         func controlTextDidChange(_ notification: Notification) {
-            if let field = notification.object as? NSSearchField { library.query = field.stringValue }
+            if let field = notification.object as? NSTextField { library.query = field.stringValue }
+        }
+
+        func control(_ control:NSControl,textView:NSTextView,doCommandBy command:Selector) -> Bool {
+            guard command == #selector(NSResponder.cancelOperation(_:)), !textView.hasMarkedText() else {return false}
+            if library.query.isEmpty {control.window?.makeFirstResponder(nil)}
+            else {library.query = ""}
+            return true
         }
     }
 
     // AppKit shares the field editor between controls in a window.
-    private final class SearchCell: NSSearchFieldCell {
+    private final class SearchCell: NSTextFieldCell {
         private var savedColors: (NSColor, [NSAttributedString.Key:Any])?
 
         override func setUpFieldEditorAttributes(_ textObj:NSText) -> NSText {
@@ -401,29 +452,40 @@ private struct DetailSearch: NSViewRepresentable {
         }
     }
 
-    private final class Field: NSSearchField {
+    private final class Field: NSTextField {
+        var focusChanged: ((Bool) -> Void)?
+
         override class var cellClass: AnyClass? {
             get { SearchCell.self }
             set { super.cellClass = newValue }
         }
 
-        override func draw(_ dirtyRect:NSRect) {
-            super.draw(dirtyRect)
-            guard window?.isKeyWindow == true, currentEditor() != nil else { return }
-            let rect = bounds.insetBy(dx:0.5,dy:0.5)
-            let radius = rect.height / 2
-            let outline = NSBezierPath(roundedRect:rect,xRadius:radius,yRadius:radius)
-            NSColor(Color.libraryBlack).setStroke()
-            outline.lineWidth = 1
-            outline.stroke()
+        override func becomeFirstResponder() -> Bool {
+            let accepted = super.becomeFirstResponder()
+            if accepted {focusChanged?(true)}
+            return accepted
+        }
+
+        override func textDidEndEditing(_ notification:Notification) {
+            super.textDidEndEditing(notification)
+            focusChanged?(false)
         }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    func makeNSView(context:Context) -> NSSearchField {
+    func makeNSView(context:Context) -> NSTextField {
         let field = Field()
-        field.controlSize = .large
+        field.focusChanged = { [binding = $editing] active in
+            DispatchQueue.main.async { binding.wrappedValue = active }
+        }
+        field.setAccessibilitySubrole(.searchField)
+        field.usesSingleLineMode = true
+        field.isEditable = true
+        field.isSelectable = true
+        field.isBezeled = false
+        field.isBordered = false
+        field.drawsBackground = false
         field.focusRingType = .none
         field.font = .systemFont(ofSize:13)
         field.textColor = NSColor(Color.libraryBlack)
@@ -441,16 +503,24 @@ private struct DetailSearch: NSViewRepresentable {
         return field
     }
 
-    static func dismantleNSView(_ field:NSSearchField,coordinator:Coordinator) {
+    func sizeThatFits(_ proposal:ProposedViewSize,nsView:NSTextField,context:Context) -> CGSize? {
+        proposal.width.map { CGSize(width:$0,height:nsView.intrinsicContentSize.height) }
+    }
+
+    static func dismantleNSView(_ field:NSTextField,coordinator:Coordinator) {
         if let monitor = coordinator.clickMonitor { NSEvent.removeMonitor(monitor) }
     }
 
-    func updateNSView(_ field:NSSearchField,context:Context) {
+    func updateNSView(_ field:NSTextField,context:Context) {
         let prompt = library.isPromptMode ? "搜索标题、描述、正文或分类" : "搜索全部技能"
-        if field.placeholderString != prompt { field.placeholderString = prompt }
+        if field.placeholderString != prompt {
+            field.placeholderString = prompt
+            field.setAccessibilityLabel(prompt)
+        }
         if field.stringValue != library.query { field.stringValue = library.query }
         if context.coordinator.request != searchRequest {
             context.coordinator.request = searchRequest
+            if field.currentEditor() == nil { field.window?.makeFirstResponder(field) }
             field.selectText(nil)
         }
     }
@@ -461,15 +531,22 @@ struct LibraryWindow: View {
     static let minimumWidth = Directory.paneWidth + LibraryColumn.paneWidth + DetailLayout.minPaneWidth + 2
 
     @State private var detailWidth = DetailLayout.minPaneWidth
+    @State private var columns = NavigationSplitViewVisibility.automatic
     @State private var skillDrag = SkillDrag()
     @Bindable var library: Library
     let searchRequest: Int
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility:$columns) {
             Directory(library:library)
                 .frame(width:Directory.paneWidth)
                 .navigationSplitViewColumnWidth(Directory.paneWidth)
                 .background { Color.libraryPane.ignoresSafeArea() }
+                .toolbar(removing:.sidebarToggle)
+                .toolbar {
+                    if columns != .doubleColumn {
+                        sidebarItem
+                    }
+                }
         } content: {
             ZStack {
                 // Preserve the card list's scroll position when cancelling a draft.
@@ -486,6 +563,9 @@ struct LibraryWindow: View {
             .frame(width:LibraryColumn.paneWidth)
             .navigationSplitViewColumnWidth(LibraryColumn.paneWidth)
             .toolbar {
+                if columns == .doubleColumn {
+                    sidebarItem
+                }
                 if #available(macOS 26, *) {
                     brandItem.sharedBackgroundVisibility(.hidden)
                     ToolbarSpacer(.flexible,placement:.primaryAction)
@@ -502,7 +582,10 @@ struct LibraryWindow: View {
             }
         } detail: {
             ZStack {
-                if let entry = library.currentPrompt {
+                if let draft = library.newPromptDraft {
+                    NewPromptPreview(draft:draft,library:library)
+                        .id(draft.initial.id)
+                } else if let entry = library.currentPrompt {
                     PromptContent(item:entry,library:library).id(entry.id)
                 } else if let skill = library.active {
                     Usage(skill:skill,library:library).id(skill.id)
@@ -534,7 +617,6 @@ struct LibraryWindow: View {
                     ToolbarItem {
                         DetailSearch(library:library,searchRequest:searchRequest)
                             .frame(width:searchWidth,height:36)
-                            .background(.regularMaterial,in:Capsule())
                     }
                 }
             }
@@ -604,6 +686,28 @@ struct LibraryWindow: View {
         return min(325,max(120,detailWidth - 2 * DetailLayout.margin - reserved))
     }
 
+    @ToolbarContentBuilder private var sidebarItem: some ToolbarContent {
+        if #available(macOS 26,*) {
+            sidebarControl.sharedBackgroundVisibility(.hidden)
+        } else {
+            sidebarControl
+        }
+    }
+
+    private var sidebarControl: some ToolbarContent {
+        ToolbarItem(placement:columns == .doubleColumn ? .navigation : .primaryAction) {
+            Button {
+                columns = columns == .doubleColumn ? .all : .doubleColumn
+            } label: {
+                ToolbarLineIcon(symbol:.sidebar,size:21,color:.libraryBlack)
+                    .frame(width:36,height:36)
+                    .background(Color.toolbarFill,in:Circle()).contentShape(Circle())
+            }
+            .buttonStyle(.plain).iconHoverRegion()
+            .accessibilityLabel("切换侧边栏").help("切换侧边栏  ⌃⌘S")
+        }
+    }
+
     @available(macOS 26,*)
     @ToolbarContentBuilder private func alignedControls(margin:CGFloat) -> some ToolbarContent {
         // The native toolbar supplies the outermost 4 pt on either side.
@@ -611,7 +715,6 @@ struct LibraryWindow: View {
         ToolbarItem(placement:.primaryAction) {
             HStack(spacing:12) {
                 DetailActions(library:library)
-                    .glassEffect(.regular,in:.capsule)
                 RefreshNotice(library:library)
             }
             .padding(.leading,toolbarInset)
@@ -620,7 +723,6 @@ struct LibraryWindow: View {
         ToolbarItem(placement:.primaryAction) {
             DetailSearch(library:library,searchRequest:searchRequest)
                 .frame(width:searchWidth,height:36)
-                .glassEffect(.regular,in:.capsule)
                 .padding(.trailing,toolbarInset)
         }.sharedBackgroundVisibility(.hidden)
     }
@@ -638,9 +740,15 @@ struct LibraryWindow: View {
     private var newPromptItem: some ToolbarContent {
         ToolbarItem(placement:.primaryAction) {
             let paused = library.promptDraft?.isPaused == true
-            Button(paused ? "继续编辑" : "新建提示词",systemImage:paused ? "pencil" : "plus") {
+            Button {
                 if paused {library.promptDraft?.isPaused = false}
                 else {library.beginPrompt()}
+            } label: {
+                Label {
+                    Text(paused ? "继续编辑" : "新建提示词")
+                } icon: {
+                    ToolbarLineIcon(symbol:paused ? .pencil : .filePlus,size:17,color:.white)
+                }
             }
                 .labelStyle(.titleAndIcon)
                 .buttonStyle(PrimaryButton.smallLabel)
@@ -653,7 +761,7 @@ struct LibraryWindow: View {
     }
 }
 
-// Keep the native sidebar, its toolbar toggle and window resizing. Only
+// Keep the native sidebar and window resizing. Only
 // intercept the two divider grips; other controls receive normal hit tests.
 private struct FixedDividers: NSViewRepresentable {
     final class Shield: NSView {
@@ -723,17 +831,18 @@ struct Directory:View {
             HStack {
                 SyncSettingsButton(library:library) {
                     HStack(spacing:7) {
-                        Image(systemName: library.messages.isEmpty ? (library.autoCopy ? "checkmark.circle.fill":"pause.circle") : "exclamationmark.triangle.fill")
-                            .foregroundStyle(library.messages.isEmpty ? (library.autoCopy ? Color.green : .secondary) : .orange)
+                        InterfaceIcon(name:library.messages.isEmpty ? (library.autoCopy ? "circle-check":"pause") : "triangle-alert",
+                                      size:17,color:library.messages.isEmpty ? (library.autoCopy ? .green : .gray) : .orange)
                         Text(library.lastStatus).font(.callout).lineLimit(1)
                     }
-                }.buttonStyle(.plain).help("查看同步详情")
+                }.buttonStyle(.plain).iconHoverRegion().help("查看同步详情")
                 Spacer()
                 if library.updates.availableVersion != nil {
                     UpdateSettingsButton(library:library,check:false)
                         .buttonStyle(.plain).font(.callout).foregroundStyle(.blue)
                 }
-                SettingsLink {Image(systemName:"gearshape")}.buttonStyle(.plain).help("设置")
+                SettingsLink {ToolbarLineIcon(symbol:.settings,size:19,color:.libraryBlack)}
+                    .buttonStyle(.plain).iconHoverRegion().accessibilityLabel("设置").help("设置")
             }.padding(.horizontal,16).padding(.vertical,16)
         }
     }
@@ -856,13 +965,14 @@ struct SidebarTree: View {
     }
 
     private var rows: [Scope] {
-        Scope.sidebarRows(expanded:expanded,categories:library.subcategories,shelf:library.shelf,
+        Scope.sidebarRows(expanded:expanded,personal:library.subcategories[.mine] ?? [],
+                          sources:library.sourceScopes,shelf:library.shelf,
                           order:library.sidebarOrder)
     }
 
     var body: some View {
         let visible = rows
-        let firstSource = visible.first { if case .source = $0 { return true }; return false }
+        let firstSource = library.sourceScopes.first
         let insertion = drag.flatMap { destination(for:$0,in:visible) }
         ScrollViewReader { proxy in
             ScrollView {
@@ -1005,7 +1115,7 @@ struct SidebarTree: View {
 
     private func expand(_ scope: Scope) {
         // The prompt shelf is independent of the mutually exclusive skill sources.
-        if case .source = scope {
+        if scope.isBranch && scope != .promptShelf {
             expanded = expanded.contains(.promptShelf) ? [scope, .promptShelf] : [scope]
         } else {
             expanded.insert(scope)
@@ -1056,9 +1166,11 @@ struct SidebarTree: View {
     private func row(_ scope: Scope) -> some View {
         let selected = library.scope == scope
         let targeted = skillDrag.target == scope || expandTarget == scope
+        let isHovered = hovered == scope && skillDrag.sidebarPoint == nil
         let opened = expanded.contains(scope)
         let label = library.displayName(for:scope)
         let total = library.count(in:scope)
+        let showCount = if case .softwareSection = scope { true } else { total > 0 }
         let muted: Color = selected ? .libraryBlack.opacity(0.73) : .secondary
         return HStack(spacing:0) {
             if scope.isBranch {
@@ -1073,7 +1185,7 @@ struct SidebarTree: View {
             }
             Button {select(scope)} label: {
                 HStack(spacing:0) {
-                    SidebarRowLabel(title:label,icon:library.sidebarIcon(for:scope),selected:selected || targeted)
+                    SidebarRowLabel(title:label,icon:library.sidebarIcon(for:scope),selected:selected || targeted,hovered:isHovered)
                     Spacer(minLength:0)
                 }
                 .padding(.leading,scope.isBranch ? 0 : (scope.parent == nil ? 18 : 30) + leadingInset)
@@ -1082,7 +1194,7 @@ struct SidebarTree: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityValue("\(total)")
             .help(label)
-            if total > 0 {
+            if showCount {
                 Button {select(scope)} label: {
                     Text("\(total)").font(.caption.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(muted).padding(.leading,5)
@@ -1092,9 +1204,10 @@ struct SidebarTree: View {
             }
         }
         .buttonStyle(.plain)
-        .padding(.trailing,total > 0 ? 0 : 12)
+        .padding(.trailing,showCount ? 0 : 12)
         .contentShape(Rectangle())
-        .background { SidebarRowBackground(selected:selected || targeted,hovered:hovered == scope && skillDrag.sidebarPoint == nil) }
+        .environment(\.interfaceIconHover, targeted || isHovered)
+        .background { SidebarRowBackground(selected:selected || targeted,hovered:isHovered) }
         .overlay {
             if targeted {
                 RoundedRectangle(cornerRadius:10,style:.continuous)
@@ -1568,15 +1681,5 @@ struct IconMark:View {
     var body:some View {
         SkillIcon(skill:skill,size:large ? 76 : 41)
             .frame(width:large ? 64 : 35, height:large ? 64 : 35)
-    }
-}
-struct ItemMenu:View {
-    let skill:Skill
-    let library:Library
-    var body:some View {
-        ForEach(library.skillActions(skill)) { action in
-            if action.divider {Divider()}
-            Button(action.title,role:action.icon == "trash" ? .destructive : nil) {action.run()}.disabled(!action.enabled)
-        }
     }
 }

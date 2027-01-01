@@ -74,13 +74,13 @@ struct WelcomeView: View {
 
     private func feature(_ icon:String,_ title:String,_ detail:String) -> some View {
         HStack(spacing:16) {
-            LayeredIcon(name:icon,size:36)
+            InterfaceIcon(name:icon,size:32)
             VStack(alignment:.leading,spacing:5) {
                 Text(title).font(.headline)
                 Text(detail).foregroundStyle(.secondary).font(.callout).fixedSize(horizontal:false,vertical:true)
             }
             Spacer(minLength:0)
-        }.padding(16).background(Color.libraryPane,in:RoundedRectangle(cornerRadius:14))
+        }.padding(16).background(Color.libraryPane,in:RoundedRectangle(cornerRadius:14)).iconHoverRegion()
     }
 
     @ViewBuilder private var backupOptions: some View {
@@ -159,15 +159,21 @@ struct EmptySkillsView: View {
         VStack(spacing:14) {
             if library.lastScan == nil && library.busy {
                 ProgressView("正在检测技能…")
+            } else if let scope = library.scope, case .softwareSection(let app,_) = scope {
+                InterfaceIcon(name:app.icon,size:48)
+                Text("\(library.displayName(for:.software(app))) 暂无\(library.displayName(for:scope))")
+                    .font(.headline)
+                Button("查看该软件的全部技能") {library.browse(.software(app))}
+                    .buttonStyle(SettingsButtonStyle())
             } else if case .category(let origin,_) = library.scope {
-                LayeredIcon(name:"folder-open",size:56)
+                InterfaceIcon(name:"folder-open",size:48)
                 Text("分类里还没有技能").font(.headline)
                 Text("从「\(library.displayName(for:.source(origin)))」列表把卡片拖到左侧这个分类。")
                     .foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button("查看\(library.displayName(for:.source(origin)))") {library.browse(.source(origin))}
                     .buttonStyle(SettingsButtonStyle())
             } else {
-                LayeredIcon(name:favorites ? "star" : "folder-open",size:56)
+                InterfaceIcon(name:favorites ? "star" : "folder-open",size:48)
                 Text(favorites ? "还没有收藏" : "这里还没有技能").font(.headline)
                 Text(favorites ? "点击技能卡片右上角的星星即可收藏。" :
                      "添加包含 SKILL.md 的目录，或安装技能后重新扫描。")

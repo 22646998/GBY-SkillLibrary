@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import KubaiIcons
 
 /// Store the icon mapping separately from editable skill titles and categories.
 struct IconDirectory: Decodable {
@@ -16,10 +17,81 @@ struct IconDirectory: Decodable {
     }()
 
     func icon(for scope: Scope) -> String {
+        if case .software(let app) = scope {return app.icon}
         if case .promptCategory(let id) = scope {
             return sidebar[id == nil ? "未分类" : "提示词分类"] ?? "folder"
         }
+        if scope.label == "摄影" { return "camera" }
         return sidebar[scope.label] ?? sidebar["其他"] ?? "folder-open"
+    }
+}
+
+extension EnvironmentValues {
+    // nil lets an independent icon track its own bounds.
+    @Entry var interfaceIconHover: Bool? = nil
+}
+
+private struct IconHoverRegion: ViewModifier {
+    @State private var inside = false
+
+    func body(content:Content) -> some View {
+        content.environment(\.interfaceIconHover, inside)
+            .onHover { inside = $0 }
+    }
+}
+
+extension View {
+    func iconHoverRegion() -> some View { modifier(IconHoverRegion()) }
+}
+
+private extension Color {
+    init(kubai rgb: UInt32) {
+        self.init(.sRGB, red:Double(rgb >> 16)/255, green:Double((rgb >> 8) & 255)/255, blue:Double(rgb & 255)/255)
+    }
+}
+
+struct ToolbarLineIcon: View {
+    let symbol: KubaiLineName
+    let size: CGFloat
+    let color: Color
+    @Environment(\.interfaceIconHover) private var active
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        KubaiLineIcon(symbol,isActive:enabled ? active : false,size:size,strokeWidth:1.5,
+                      variant:.outline,color:color)
+            .id(symbol)
+    }
+}
+
+/// Controls and navigation use native motion. Skill artwork goes directly to LayeredIcon.
+struct InterfaceIcon: View {
+    let name: String
+    let size: CGFloat
+    var color: Color? = nil
+    @Environment(\.interfaceIconHover) private var active
+    @Environment(\.isEnabled) private var enabled
+
+    private static let equivalents: [String:KubaiDuotoneName] = [
+        "palette":.paintbrush, "brain":.bot, "languages":.bookOpen
+    ]
+
+    var body: some View {
+        if let symbol = KubaiDuotoneName(rawValue:name) ?? Self.equivalents[name] {
+            let tint = color ?? Color(kubai:KubaiMixed.rgb(symbol.rawValue))
+            KubaiDuotoneIcon(symbol,isActive:enabled ? active : false,size:size,color:tint)
+                .id(symbol)
+        } else {
+            // Older custom categories can use layered icons with no duotone equivalent.
+            LayeredIcon(name:name,size:size * 1.15)
+                .frame(width:size,height:size)
+        }
+    }
+}
+
+extension Label where Title == Text, Icon == InterfaceIcon {
+    @MainActor init(_ title:String, kubai name:String, size:CGFloat = 16, color:Color? = nil) {
+        self.init { Text(verbatim:title) } icon: { InterfaceIcon(name:name,size:size,color:color) }
     }
 }
 
@@ -86,14 +158,15 @@ struct SidebarRowLabel: View {
     let title: String
     let icon: String
     let selected: Bool
+    var hovered = false
 
     var body: some View {
         HStack(spacing:10) {
-            LayeredIcon(name:icon,size:24,selected:selected)
+            InterfaceIcon(name:icon,size:21)
                 .frame(width:18,height:20)
             Text(verbatim:title)
                 .font(.system(size:13,weight:selected ? .medium : .regular))
-                .foregroundStyle(selected ? Color.libraryBlack : Color.secondary)
+                .foregroundStyle(selected || hovered ? Color.libraryBlack : Color.secondary)
                 .lineLimit(1)
         }
     }
@@ -131,14 +204,14 @@ struct SidebarRenameEditor: View {
             HStack(spacing:12) {
                 Button { choosingIcon = true } label: {
                     HStack(spacing:3) {
-                        LayeredIcon(name:icon,size:34)
+                        InterfaceIcon(name:icon,size:30)
                         Image(systemName:"chevron.down").font(.caption.weight(.medium)).foregroundStyle(Color.secondary)
                     }
                     .padding(.horizontal,7).padding(.vertical,3)
                     .background(.quaternary,in:RoundedRectangle(cornerRadius:10))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityLabel("更换图标").help("更换图标")
+                .buttonStyle(.plain).iconHoverRegion().accessibilityLabel("更换图标").help("更换图标")
                 .popover(isPresented:$choosingIcon,arrowEdge:.bottom) {
                     SidebarIconPicker(icon:$icon,defaultIcon:defaultIcon)
                         .libraryAppearance()
@@ -189,14 +262,27 @@ private struct SidebarIconPicker: View {
     @State private var category = ""
     @FocusState private var searching: Bool
 
+    // Keep the skill matching catalogue independent of the sidebar picker.
+    private static let catalog: IconCatalog = {
+        let original = IconCatalog.bundled.options
+        let byID = Dictionary(uniqueKeysWithValues: original.map { ($0.id,$0) })
+        let animated = KubaiDuotoneName.allCases.map { icon in
+            let id = icon.rawValue
+            return byID[id] ?? IconOption(id:id,title:icon.tags.first ?? id,
+                                          category:icon.category,keywords:id.replacingOccurrences(of:"-",with:" "))
+        }
+        return IconCatalog(animated + original.filter { KubaiDuotoneName(rawValue:$0.id) == nil })
+    }()
+
     private func choose(_ id: String) {
         icon = id
         dismiss()
     }
 
     var body: some View {
-        let catalog = IconCatalog.bundled
+        let catalog = Self.catalog
         let choices = catalog.matches(query,category:category)
+        let colors = KubaiMixed.grid(choices.map(\.id),columns:8)
         VStack(spacing:12) {
             HStack {
                 Text("更换图标").font(.headline)
@@ -232,8 +318,8 @@ private struct SidebarIconPicker: View {
             }
             ScrollView {
                 LazyVGrid(columns:Array(repeating:GridItem(.fixed(42),spacing:6),count:8),spacing:6) {
-                    ForEach(choices) { option in
-                        IconChoice(option:option,selected:option.id == icon) { choose(option.id) }
+                    ForEach(Array(choices.enumerated()),id:\.element.id) { index,option in
+                        IconChoice(option:option,tint:Color(kubai:colors[index]),selected:option.id == icon) { choose(option.id) }
                     }
                 }
                 .padding(.vertical,3)
@@ -260,6 +346,7 @@ private struct SidebarIconPicker: View {
 
 private struct IconChoice: View {
     let option: IconOption
+    let tint: Color
     let selected: Bool
     let choose: () -> Void
     @State private var hovering = false
@@ -267,7 +354,8 @@ private struct IconChoice: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius:10,style:.continuous)
         Button(action:choose) {
-            LayeredIcon(name:option.id,size:34)
+            InterfaceIcon(name:option.id,size:30,color:tint)
+                .environment(\.interfaceIconHover,hovering)
                 .frame(width:42,height:42)
                 .background(Color.primary.opacity(selected ? 0.11 : hovering ? 0.055 : 0),in:shape)
                 .overlay(shape.strokeBorder(Color.primary.opacity(selected ? 0.24 : 0),lineWidth:1))

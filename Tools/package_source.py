@@ -14,7 +14,7 @@ PROJECT = "GBYSkillLibrary.xcodeproj/project.pbxproj"
 def inputs():
     yield from (
         ".gitignore", "Info.plist", "LICENSE", "README.md", "test.sh", PROJECT,
-        "docs/screenshots/overview.png", "docs/screenshots/usage.png", "docs/screenshots/prompts.png",
+        "docs/screenshots/README.md", "docs/screenshots/overview.png", "docs/screenshots/usage.png", "docs/screenshots/prompts.png",
         "Tests/Verify.swift", "Tools/package_source.py", "Resources/Guide.json",
         "Resources/LibraryBrand.svg", "Resources/UsageCopy.png", "Resources/GBY.icns",
         "Resources/GBY.icon/icon.json", "Resources/GBY.icon/Assets/G.png",
@@ -22,6 +22,13 @@ def inputs():
         "Resources/Kubai/index.json", "Resources/Thiings/README.txt",
     )
     project = (ROOT / PROJECT).read_text(encoding="utf-8")
+    vendor = "Vendor/KubaiIcons"
+    for item in ["Package.swift", "LICENSE", "THIRD-PARTY-NOTICES.txt", "README.md",
+                 "Tests/KubaiIconsTests/DuotoneTests.swift", "Tests/KubaiIconsTests/LineTests.swift",
+                 "Sources/KubaiIcons/Resources/duotone.json.deflate", "Sources/KubaiIcons/Resources/line.json.deflate"]:
+        yield f"{vendor}/{item}"
+    for source in (ROOT / vendor / "Sources/KubaiIcons").glob("*.swift"):
+        yield str(source.relative_to(ROOT))
     yield from re.findall(r'path = "(Sources/[A-Za-z0-9_-]+\.swift)";', project)
     directory = ROOT / "Resources/Kubai"
     catalog = json.loads((directory / "catalog.json").read_bytes())

@@ -62,15 +62,19 @@ private struct PromptTile: View {
     let entry: LibraryPrompt
     let imageURL: URL?
     let ratio: CGFloat
+    private let inset: CGFloat = 9
     @State private var visible = false
 
     var body: some View {
         VStack(alignment:.leading,spacing:10) {
             if let imageURL {
                 // Reserve space before decoding so cards stay put as the user scrolls.
-                Color.white.aspectRatio(min(3,max(0.6,ratio)),contentMode:.fit)
+                Color.clear.aspectRatio(min(3,max(0.6,ratio)),contentMode:.fit)
                     .overlay {
-                        if visible {PromptThumbnail(url:imageURL,bytes:nil,edge:nil)}
+                        if visible {
+                            PromptThumbnail(url:imageURL,bytes:nil,edge:nil)
+                                .clipShape(LibraryCardSurface.shape(inset:inset))
+                        }
                     }
                     .accessibilityHidden(true)
             }
@@ -86,7 +90,7 @@ private struct PromptTile: View {
             }
         }
         .frame(maxWidth:.infinity,alignment:.leading)
-        .padding(9).padding(.bottom,5).padding(.top,imageURL == nil ? 5 : 0)
+        .padding(inset).padding(.bottom,5).padding(.top,imageURL == nil ? 5 : 0)
         .onScrollVisibilityChange(threshold:0.01) {visible = $0}
     }
 }
@@ -100,7 +104,7 @@ private struct PromptCard: View {
             if let imageURL {
                 PromptThumbnail(url:imageURL,bytes:nil,edge:48)
             } else {
-                LayeredIcon(name:IconDirectory.bundled.sidebar["提示词正文"] ?? "quote",size:48)
+                InterfaceIcon(name:"quote",size:40).frame(width:48,height:48)
             }
             VStack(alignment:.leading,spacing:6) {
                 Text(verbatim:entry.displayTitle).font(.system(size:14,weight:.semibold)).lineLimit(1)
@@ -110,67 +114,95 @@ private struct PromptCard: View {
         }
         .padding(.horizontal,14)
         .frame(maxWidth:.infinity,minHeight:78,alignment:.leading)
+        .contentShape(Rectangle()).iconHoverRegion()
+    }
+}
+
+struct NewPromptPreview: View {
+    let draft: PromptDraft
+    let library: Library
+
+    var body: some View {
+        if draft.item.hasPreviewContent {
+            PromptContent(item:draft.item,library:library,draft:draft)
+        } else {
+            Color.white
+        }
     }
 }
 
 struct PromptContent: View {
     let item: LibraryPrompt
     let library: Library
+    var draft: PromptDraft? = nil
     @State private var preview: URL?
     var body: some View {
+        let title = draft?.titleText ?? item.displayTitle
         ScrollView {
             VStack(alignment:.leading,spacing:19) {
                 HStack {
-                    Label(library.displayName(for:.promptCategory(item.categoryID)),systemImage:"folder")
+                    Label(library.displayName(for:.promptCategory(item.categoryID)),kubai:library.sidebarIcon(for:.promptCategory(item.categoryID))).iconHoverRegion()
                         .lineLimit(1).foregroundStyle(Color.secondary)
                     Spacer()
-                    Button("编辑提示词",systemImage:"pencil") {library.beginPrompt(item)}
-                        .disabled(!library.canBeginPrompt)
-                        .buttonStyle(SettingsButtonStyle()).fixedSize().help("编辑  ⌘E")
-                    Menu {
-                        Button("删除提示词…",systemImage:"trash",role:.destructive){library.deletingPrompt = item}
-                            .disabled(library.promptDraft != nil)
-                    } label: {
-                        Label("更多",systemImage:"ellipsis.circle").labelStyle(.iconOnly)
+                    if draft == nil {
+                        Button {library.beginPrompt(item)} label: {Label("编辑提示词",kubai:"pencil")}
+                            .disabled(!library.canBeginPrompt)
+                            .buttonStyle(SettingsButtonStyle()).fixedSize().help("编辑  ⌘E")
+                        LibraryMenuButton(actions:{
+                            [LibraryAction("删除提示词…","trash",enabled:library.promptDraft == nil) {
+                                library.deletingPrompt = item
+                            }]
+                        }) {
+                            Label("更多",kubai:"circle-ellipsis",size:17).labelStyle(.iconOnly)
+                        }
+                        .buttonStyle(SettingsButtonStyle(iconOnly:true))
+                        .fixedSize().help("更多")
                     }
-                    .menuIndicator(.hidden).menuStyle(.button)
-                    .buttonStyle(SettingsButtonStyle(iconOnly:true))
-                    .fixedSize().help("更多")
                 }
-                Text(verbatim:item.displayTitle).font(.title.weight(.semibold))
-                    .textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
-                if let summary = item.summary {
+                .frame(minHeight:32)
+                if !title.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {
+                    Text(verbatim:title).font(.title.weight(.semibold))
+                        .textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
+                }
+                if let summary = item.summary, !summary.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {
                     Text(verbatim:summary).foregroundStyle(Color.secondary).textSelection(.enabled)
                         .fixedSize(horizontal:false,vertical:true)
                 }
-                UsageCardGroup {
-                    UsageCard(title:"提示词",text:item.text,copyIconInHeader:true) {
-                        library.copy(item.text,message:"提示词已复制")
+                if item.canSave {
+                    UsageCardGroup {
+                        UsageCard(title:"提示词",text:item.text,copyIconInHeader:true) {
+                            library.copy(item.text,message:"提示词已复制")
+                        }
+                        .accessibilityLabel("复制提示词")
+                        .help("复制正文  ⇧⌘C")
                     }
-                    .accessibilityLabel("复制提示词")
-                    .help("复制正文  ⇧⌘C")
                 }
                 if !item.images.isEmpty {
                     HStack {
                         Text("图片").font(.system(size:15,weight:.semibold))
                         Text("\(item.images.count)").foregroundStyle(Color.secondary)
                     }
-                    LazyVGrid(columns:[GridItem(.adaptive(minimum:108,maximum:180),spacing:10)],spacing:10) {
+                    LazyVStack(spacing:16) {
                         ForEach(item.images) { image in
                             let url = library.shelf.url(image)
-                            Button {preview = url} label: {
-                                PromptThumbnail(url:url,bytes:nil,edge:108)
-                            }
-                            .buttonStyle(.plain).help("预览图片").accessibilityLabel("预览图片")
-                            .libraryContextMenu {
-                                [LibraryAction("预览图片","eye"){preview = url},
-                                 LibraryAction("复制图片","copy"){library.copyImage(at:url)},
-                                 LibraryAction("在访达中显示","folder-open"){
-                                    NSWorkspace.shared.activateFileViewerSelecting([url])
-                                 }]
+                            if let draft {
+                                PromptDetailImage(url:url,bytes:draft.media[image.id])
+                            } else {
+                                Button {preview = url} label: {
+                                    PromptDetailImage(url:url,bytes:nil)
+                                }
+                                .buttonStyle(.plain).help("预览图片").accessibilityLabel("预览图片")
+                                .libraryContextMenu {
+                                    [LibraryAction("预览图片","eye"){preview = url},
+                                     LibraryAction("复制图片","copy"){library.copyImage(at:url)},
+                                     LibraryAction("在访达中显示","folder-open"){
+                                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                                     }]
+                                }
                             }
                         }
                     }
+                    .frame(maxWidth:.infinity)
                 }
             }
             .frame(maxWidth:DetailLayout.maxWidth,alignment:.leading)
@@ -178,7 +210,43 @@ struct PromptContent: View {
             .frame(maxWidth:.infinity)
             .compactVerticalScroller()
         }
-        .quickLookPreview($preview, in:item.images.map {library.shelf.url($0)})
+        .quickLookPreview($preview, in:draft == nil ? item.images.map {library.shelf.url($0)} : [])
+    }
+}
+
+private struct PromptDetailImage: View {
+    let url: URL
+    let bytes: Data?
+    @Environment(\.displayScale) private var displayScale
+    @State private var pixels: CGSize?
+    @State private var visible = false
+
+    var body: some View {
+        Group {
+            if let pixels {
+                let size = PromptImage.detailSize(pixels:pixels,displayScale:displayScale,maxWidth:DetailLayout.maxWidth)
+                let limit = Int(ceil(max(size.width,size.height) * displayScale))
+                Color.white.aspectRatio(pixels.width / pixels.height,contentMode:.fit)
+                    .frame(maxWidth:size.width)
+                    .overlay {
+                        if visible {
+                            PromptThumbnail(url:url,bytes:bytes,edge:nil,pixelLimit:limit)
+                                .id(limit)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius:12,style:.continuous))
+                    .onScrollVisibilityChange(threshold:0.01) {visible = $0}
+            } else {
+                ProgressView().controlSize(.small).frame(height:100)
+            }
+        }
+        .task(id:url) {
+            let size = await Task.detached(priority:.userInitiated) { [url,bytes] in
+                PromptImage.pixelSize(at:url,bytes:bytes)
+            }.value
+            guard !Task.isCancelled else {return}
+            pixels = size ?? CGSize(width:128,height:128)
+        }
     }
 }
 
@@ -186,6 +254,7 @@ struct PromptThumbnail: View {
     let url: URL
     let bytes: Data?
     let edge: CGFloat?
+    var pixelLimit: Int? = nil
     @State private var thumbnail: NSImage?
     @State private var failed = false
     var body: some View {
@@ -206,15 +275,9 @@ struct PromptThumbnail: View {
             thumbnail = nil
             let sourceURL = url
             let sourceData = bytes
-            let maxPixels = edge == nil ? 760 : 360
+            let maxPixels = pixelLimit ?? (edge == nil ? 760 : 360)
             let cg = await Task.detached(priority:.userInitiated) { () -> CGImage? in
-                let source: CGImageSource?
-                if let sourceData {
-                    source = CGImageSourceCreateWithData(sourceData as CFData, nil)
-                } else {
-                    source = CGImageSourceCreateWithURL(sourceURL as CFURL, nil)
-                }
-                guard let source else {return nil}
+                guard let source = PromptImage.source(at:sourceURL,bytes:sourceData) else {return nil}
                 return CGImageSourceCreateThumbnailAtIndex(source,0,[
                     kCGImageSourceCreateThumbnailFromImageAlways:true,
                     kCGImageSourceCreateThumbnailWithTransform:true,
@@ -231,12 +294,14 @@ struct PromptThumbnail: View {
 struct PromptCategoryEditor: View {
     let library: Library
     let existing: PromptCategory?
+    let onCreated: ((UUID) -> Void)?
     @State private var draft: PromptCategory
     @State private var errorText = ""
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
 
-    init(library: Library, existing: PromptCategory?) {
+    init(library: Library, existing: PromptCategory?, onCreated: ((UUID) -> Void)? = nil) {
+        self.onCreated = onCreated
         self.library = library
         self.existing = existing
         _draft = State(initialValue:existing ?? PromptCategory())
@@ -244,20 +309,25 @@ struct PromptCategoryEditor: View {
 
     var body: some View {
         VStack(alignment:.leading,spacing:16) {
-            Label(existing == nil ? "新建提示词分类" : "重命名分类",systemImage:"folder")
+            Label(onCreated != nil ? "新建分组" : existing == nil ? "新建提示词分类" : "重命名分类",
+                  kubai:existing == nil ? "folder-plus" : "folder")
                 .font(.title3.weight(.semibold))
-            TextField("分类名称",text:$draft.name).textFieldStyle(.roundedBorder).controlSize(.large)
+            TextField(onCreated == nil ? "分类名称" : "分组名称",text:$draft.name).textFieldStyle(.roundedBorder).controlSize(.large)
                 .focused($focused)
             if !errorText.isEmpty { Text(errorText).foregroundStyle(.red) }
             HStack {
                 Spacer()
-                Button("取消"){dismiss()}.keyboardShortcut(.cancelAction)
+                Button("取消"){dismiss()}.keyboardShortcut(.cancelAction).buttonStyle(SettingsButtonStyle())
                 Button(existing == nil ? "新建" : "保存") {
-                    do {try library.createOrRename(draft); dismiss()}
+                    do {
+                        try library.createOrRename(draft,select:onCreated == nil)
+                        onCreated?(draft.id)
+                        dismiss()
+                    }
                     catch {errorText = error.localizedDescription}
                 }
                 .disabled(draft.name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
-                .keyboardShortcut(.defaultAction).buttonStyle(PrimaryButton())
+                .keyboardShortcut(.defaultAction).buttonStyle(PrimaryButton()).controlSize(.large)
             }
         }.padding(22).frame(width:370).onAppear {focused = true}
     }
@@ -294,8 +364,7 @@ struct LibraryPromptEditor: View {
     var body: some View {
         VStack(spacing:0) {
             HStack(spacing:10) {
-                Image(systemName:"doc.text")
-                    .font(.system(size:15,weight:.medium)).foregroundStyle(Color(white:0.64))
+                InterfaceIcon(name:draft.isNew ? "file-plus" : "notebook-pen",size:19)
                     .frame(width:28,height:28)
                     .background(Color.gray.opacity(0.10),in:RoundedRectangle(cornerRadius:8))
                 Text(draft.isNew ? "新建提示词" : "编辑提示词")
@@ -309,8 +378,7 @@ struct LibraryPromptEditor: View {
                         if library.writingPrompt {
                             ProgressView().controlSize(.small)
                         } else {
-                            SaveGlyph().stroke(style:StrokeStyle(lineWidth:1.1,lineJoin:.round))
-                                .frame(width:11,height:11).accessibilityHidden(true)
+                            ToolbarLineIcon(symbol:.save,size:16,color:.white)
                         }
                         Text("保存").font(.system(size:12,weight:.medium))
                     }
@@ -319,7 +387,7 @@ struct LibraryPromptEditor: View {
                     .background(Color.libraryBlack,in:Capsule())
                     .contentShape(Capsule())
                 }
-                .buttonStyle(.plain).keyboardShortcut("s").help("保存提示词  ⌘S")
+                .buttonStyle(.plain).iconHoverRegion().keyboardShortcut("s").help("保存提示词  ⌘S")
             }
             .padding(.horizontal,20).frame(height:52)
             Divider()
@@ -381,27 +449,12 @@ struct LibraryPromptEditor: View {
         }
     }
 
-    private struct SaveGlyph: Shape {
-        func path(in r: CGRect) -> Path {
-            var p = Path()
-            p.move(to:.zero)
-            p.addLine(to:CGPoint(x:r.width*0.72,y:0))
-            p.addLine(to:CGPoint(x:r.width,y:r.height*0.28))
-            p.addLine(to:CGPoint(x:r.width,y:r.height))
-            p.addLine(to:CGPoint(x:0,y:r.height))
-            p.closeSubpath()
-            p.addRect(CGRect(x:r.width*0.22,y:0,width:r.width*0.46,height:r.height*0.31))
-            p.addRect(CGRect(x:r.width*0.20,y:r.height*0.55,width:r.width*0.60,height:r.height*0.45))
-            return p
-        }
-    }
 }
 
 private struct PromptHeading: View {
     let library: Library
     @Bindable var draft: PromptDraft
     @State private var newCategory = false
-    @State private var categoryName = ""
 
     var body: some View {
         VStack(alignment:.leading,spacing:14) {
@@ -420,48 +473,41 @@ private struct PromptHeading: View {
             .accessibilityLabel("描述，选填")
         }
         .textFieldStyle(.plain)
-        .alert("新建分组",isPresented:$newCategory) {
-            TextField("分组名称",text:$categoryName)
-            Button("取消",role:.cancel){}
-            Button("新建") {
-                do {
-                    let category = PromptCategory(name:categoryName)
-                    try library.createOrRename(category,select:false)
-                    draft.item.categoryID = category.id
-                    draft.message = ""
-                } catch {draft.message = error.localizedDescription}
-            }.disabled(categoryName.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+        .sheet(isPresented:$newCategory) {
+            PromptCategoryEditor(library:library,existing:nil) { id in
+                draft.item.categoryID = id
+                draft.message = ""
+            }
+            .libraryAppearance()
         }
     }
 
     private var categoryMenu: some View {
         let group = draft.item.categoryID.map {library.displayName(for:.promptCategory($0))}
-        return Menu {
-            Picker("选择分组",selection:$draft.item.categoryID) {
-                Text(library.displayName(for:.promptCategory(nil))).tag(nil as UUID?)
-                ForEach(library.shelf.categories) {category in
-                    Text(verbatim:category.name).tag(Optional(category.id))
-                }
-            }.pickerStyle(.inline).labelsHidden()
-            Divider()
-            Button("新建分组…",systemImage:"folder.badge.plus") {
-                categoryName = ""
-                newCategory = true
-            }
-        } label: {
+        let icon = draft.item.categoryID.map {library.sidebarIcon(for:.promptCategory($0))} ?? "folder"
+        return LibraryMenuButton(actions:groupActions) {
             HStack(spacing:6) {
-                Image(systemName:"folder")
-                Text(verbatim:group ?? "选择分组").lineLimit(1).frame(minWidth:50,maxWidth:104)
-                Image(systemName:"chevron.down").font(.system(size:9,weight:.medium))
+                InterfaceIcon(name:icon,size:17)
+                Text(verbatim:group ?? "选择分组").lineLimit(1).truncationMode(.middle).frame(minWidth:50,maxWidth:104)
+                Image(systemName:"chevron.down").font(.system(size:10,weight:.medium)).foregroundStyle(.secondary)
             }
-            .font(.system(size:12)).foregroundStyle(Color.secondary)
-            .padding(.horizontal,12).frame(height:27)
-            .background(Color.black.opacity(0.04),in:Capsule())
-            .overlay(Capsule().strokeBorder(.black.opacity(0.06)))
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
-        .fixedSize()
+        .buttonStyle(SettingsButtonStyle()).fixedSize()
+        .accessibilityLabel("选择分组").accessibilityValue(group ?? library.displayName(for:.promptCategory(nil)))
         .help(group ?? "选择分组")
+    }
+
+    private func groupActions() -> [LibraryAction] {
+        let groups: [UUID?] = [nil] + library.shelf.categories.map { $0.id }
+        var choices = groups.map { id in
+            let scope = Scope.promptCategory(id)
+            return LibraryAction(library.displayName(for:scope),library.sidebarIcon(for:scope),
+                                 checked:draft.item.categoryID == id,id:id?.uuidString ?? "uncategorized") {
+                draft.item.categoryID = id
+            }
+        }
+        choices.append(LibraryAction("新建分组…","folder-plus",divider:true) {newCategory = true})
+        return choices
     }
 }
 
@@ -488,14 +534,14 @@ private struct PromptAttachments: View {
                     .foregroundStyle(Color.secondary).padding(.leading,-8)
                 Spacer()
                 if draft.loading { ProgressView().controlSize(.small) }
-                Button("粘贴图片",systemImage:"doc.on.clipboard"){pasteImages()}
-                Button("选择图片",systemImage:"photo.badge.plus"){choosingFiles = true}
+                Button {pasteImages()} label: {Label("粘贴图片",kubai:"clipboard")}.iconHoverRegion()
+                Button {choosingFiles = true} label: {Label("选择图片",kubai:"image-plus")}.iconHoverRegion()
             }
             .font(.system(size:12)).labelStyle(AttachmentLabel()).buttonStyle(.borderless)
             Group {
                 if draft.item.images.isEmpty {
                     Button {choosingFiles = true} label: {
-                        Label("拖入图片或点此选择",systemImage:"photo.on.rectangle")
+                        Label("拖入图片或点此选择",kubai:"images",size:19).iconHoverRegion()
                             .font(.system(size:13)).foregroundStyle(Color.secondary)
                             .frame(maxWidth:.infinity,maxHeight:.infinity).contentShape(Rectangle())
                     }.buttonStyle(.plain)
