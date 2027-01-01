@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 
 @main struct Verify {
-    static func checkArtwork(_ guide: [String:Guide]) throws {
+    static func checkArtwork(_ guide: [String:Guide]) async throws {
         let base = URL(fileURLWithPath:"Resources",isDirectory:true)
         let assets = base.appendingPathComponent("Kubai",isDirectory:true)
         let index = try JSONDecoder().decode([String:[String:String]].self,
@@ -41,6 +41,57 @@ import ImageIO
         precondition(catalog.matches("  ",category:"").count==all.count)
         print("PASS \(all.count) Kubai options, \(catalog.categories.count) categories, search and filters")
 
+        let examples = [
+            "attack-the-premise", "boundary-discipline", "build-the-lever", "encode-lessons-in-structure",
+            "exhaust-the-design-space", "experience-first", "explain-the-number", "fix-root-causes",
+            "foundational-thinking", "guard-the-context-window", "laziness-protocol", "make-operations-idempotent",
+            "migrate-callers-then-delete-legacy-apis", "minimize-reader-load", "model-the-domain", "never-block-on-the-human",
+            "outcome-oriented-execution", "prove-it-works", "redesign-from-first-principles", "separate-before-serializing-shared-state",
+            "sequence-verifiable-units", "subtract-before-you-add", "test-behavior-not-implementation", "the-algorithm", "type-system-discipline"
+        ].map { "principle-" + $0 }
+        func choices(_ name:String, _ title:String = "", _ summary:String = "") -> ThiingsMatcher.Choices {
+            let row = Skill(id:name,name:name,origin:.mine,provider:"test",folder:base,original:"",
+                          guide:Guide(title:title,summary:summary),state:"",inLibrary:false)
+            return ThiingsMatcher.Subject(row).choices
+        }
+        let series = Dictionary(uniqueKeysWithValues:examples.map { ($0,choices($0)) })
+        let kubai = ThiingsMatcher.assign(series,available:all.contains)
+        precondition(Set(kubai.values).count == series.count)
+        let tasks = [
+            "a":choices("suite-alpha","排查编译错误"), "b":choices("suite-beta","", "验证数据库迁移"),
+            "c":choices("suite-live","录制语音"), "d":choices("suite-guitar"),
+            "e":choices("suite-hero","语音转文字")
+        ]
+        let pool:Set<String> = ["suite","cpu","sync-icon","retro-microphone","guitar","suite-hero"]
+        let matched = ThiingsMatcher.assign(tasks,available:pool.contains)
+        precondition(matched == ["a":"cpu","b":"sync-icon","c":"retro-microphone","d":"guitar","e":"suite-hero"])
+        let similar = Dictionary(uniqueKeysWithValues:(0..<7).map { ("id-\($0)",choices("suite-review-\($0)")) })
+        let reviewImages:Set<String> = ["file-with-checkmark","magnifying-glass","clipboard","video"]
+        let result = ThiingsMatcher.assign(similar,available:reviewImages.contains)
+        let counts = Dictionary(grouping:result.values,by:{$0}).mapValues(\.count)
+        precondition(counts["video"] == nil && counts.values.sorted() == [2,2,3])
+        let reversed = Dictionary(uniqueKeysWithValues:similar.reversed().map { ($0.key,$0.value) })
+        precondition(result == ThiingsMatcher.assign(reversed,available:reviewImages.contains))
+        let arrows = ThiingsMatcher.assign([
+            "retry":.init(series:"suite",groups:[["refresh-icon"]]),
+            "backup":.init(series:"suite",groups:[["sync-icon","hard-drive"]])
+        ]) { _ in true }
+        precondition(arrows["backup"] == "hard-drive")
+        print("PASS related icons distributed by task, translated title, series and stable ID")
+
+        let cache = FileManager.default.temporaryDirectory.appending(path:UUID().uuidString)
+        try FileManager.default.createDirectory(at:cache,withIntermediateDirectories:true)
+        defer {try? FileManager.default.removeItem(at:cache)}
+        let xmlCache = ["missing","present"].map { name in
+            "<loc>https://www.thiings.co/things/\(name)</loc><image:image><image:loc>https://thiings-assets.com/i/\(name)/original.png</image:loc></image:image>"
+        }.joined()
+        try xmlCache.write(to:cache.appending(path:"index.xml"),atomically:true,encoding:.utf8)
+        try FileManager.default.copyItem(at:assets.appending(path:"camera.png"),to:cache.appending(path:"present.png"))
+        let lookup = ThiingsLookup(folder:cache)
+        let cached = await lookup.resolve(["s":.init(series:nil,groups:[["missing"],["present"]])],online:false)
+        precondition(cached["s"]?.file == "present" && cached["s"]?.cachedURL?.lastPathComponent == "present.png")
+        print("PASS missing online asset falls back to usable cached image offline")
+
         let folder = base.appendingPathComponent("Thiings",isDirectory:true)
         guard FileManager.default.fileExists(atPath:folder.appending(path:"cards.json").path) else {
             precondition(["bot","puzzle","hard-drive","cloud","copy"].allSatisfy(all.contains))
@@ -67,11 +118,16 @@ import ImageIO
         let available = Set(art.values.map(\.file))
         for (slug,topic,expected) in [("my-pdf-reader","","pdf-icon"), ("daily-天气","","sun"),
                                       ("custom-xyz","帮我整理电子表格","spreadsheet-file"),("guitar-practice","","guitar")] {
-            let sample = Skill(id:slug,name:slug,origin:.mine,provider:"test",folder:folder,original:topic,
-                guide:Guide(title:slug,summary:topic),state:"",inLibrary:false)
-            let choices = ThiingsMatcher.candidates(for:sample)
-            precondition(choices.first(where: { available.contains($0) || $0 == "guitar" }) == expected,slug)
+            let icons = ThiingsMatcher.assign([slug:choices(slug,slug,topic)]) {available.contains($0) || $0 == "guitar"}
+            precondition(icons[slug] == expected,slug)
         }
+        for pool in [available,available.union(["principle","window","experience","model"])] {
+            let icons = ThiingsMatcher.assign(series,available:pool.contains)
+            precondition(Set(icons.values).count == series.count && !icons.values.contains("principle"))
+            precondition(!Set(["refresh-icon","sync-icon"]).isSubset(of:icons.values))
+            precondition(icons["principle-fix-root-causes"] == "bug" && icons["principle-explain-the-number"] == "gauge")
+        }
+        print("PASS 25 distinct 3D icons with and without the shared online prefix")
         print("PASS \(art.count) Thiings icons and local keyword matching")
     }
     static func checkDirectory(_ items: [Skill]) {
@@ -440,6 +496,26 @@ import ImageIO
         do {try first.restore(backup,to:two); preconditionFailure("damaged restore")} catch {}
         precondition(two.stringArray(forKey:"favorites") == ["a"])
         print("PASS independent skill orders, rescans, two-device settings backup, restore, stale and damaged files")
+    }
+
+    @MainActor static func checkPromptWaterfall() {
+        let layout = TwoColumnWaterfall(width:430)
+        precondition(layout.frames(for:[]).isEmpty)
+        let cards = layout.frames(for:[320,100,80,160,120])
+        precondition(cards.map(\.width) == Array(repeating:210,count:5))
+        precondition(cards.map(\.origin) == [CGPoint(x:0,y:0),CGPoint(x:220,y:0),
+            CGPoint(x:220,y:110),CGPoint(x:220,y:200),CGPoint(x:0,y:330)])
+        let navigation = WaterfallNavigation<Int>()
+        navigation.frames = Dictionary(uniqueKeysWithValues:cards.enumerated().map {($0.offset,$0.element)})
+        precondition(navigation.next(.down,from:nil,first:0) == 0)
+        precondition(navigation.next(.right,from:0,first:0) == 2)
+        precondition(navigation.next(.down,from:0,first:0) == 4)
+        precondition(navigation.next(.up,from:3,first:0) == 2)
+        precondition(navigation.next(.left,from:0,first:0) == 0)
+        let file = URL(fileURLWithPath:"docs/screenshots/prompts.png")
+        let image = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(file as CFURL,nil)!,0,nil)!
+        precondition(PromptImage.coverRatio(at:file) == CGFloat(image.width) / CGFloat(image.height))
+        print("PASS prompt waterfall geometry, uneven columns, keyboard navigation and cover proportions")
     }
 
     static func checkShelf(_ folder: URL) throws {
@@ -946,29 +1022,167 @@ import ImageIO
         print("PASS manual refresh rereads same-size edits with unchanged timestamps and updates the cache")
     }
 
+    static func checkSkillRemoval() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path:"GBY-removal-\(UUID().uuidString)",directoryHint:.isDirectory)
+            .resolvingSymlinksInPath()
+        let places = Locations(home:root)
+        let archive = places.synologyLibrary
+        let scanner = LibraryScanner(locations:places,guide:[:])
+        let bin = root.appending(path:"TestTrash")
+        defer {try? fm.removeItem(at:root)}
+        for dir in [places.codex,places.agents,archive,bin] {
+            try fm.createDirectory(at:dir,withIntermediateDirectories:true)
+        }
+        func check(_ condition:Bool, line:Int = #line) throws {
+            if !condition {throw NSError(domain:"SkillRemoval line \(line)",code:1)}
+        }
+        func add(_ dir:URL, _ name:String) throws {
+            try fm.createDirectory(at:dir,withIntermediateDirectories:true)
+            try "---\nname: \(name)\ndescription: fixture\n---\n".write(to:dir.appendingPathComponent("SKILL.md"),
+                atomically:true,encoding:.utf8)
+        }
+        func find(_ name:String, prefs:ScanPreferences = .init()) async throws -> Skill {
+            let report = await scanner.scan(destination:archive,copyNew:false,preferences:prefs,forceReload:true)
+            guard let match = report.skills.first(where:{$0.name == name}) else {throw SkillRemovalError.changed}
+            return match
+        }
+        func recycle(_ url:URL) throws -> URL {
+            let dest = bin.appendingPathComponent(UUID().uuidString)
+            try fm.moveItem(at:url,to:dest)
+            return dest
+        }
+        let link = places.codex.appending(path:"linked")
+        let shared = places.agents.appending(path:"linked")
+        let original = archive.appending(path:"linked")
+        try add(original,"linked")
+        try fm.createSymbolicLink(at:link,withDestinationURL:original)
+        try fm.createSymbolicLink(at:shared,withDestinationURL:original)
+        let skill = try await find("linked")
+        let plan = try await scanner.removalPlan(for:skill,destination:archive,preferences:.init())
+        try check(plan.synced && plan.items.count == 3 && plan.items.filter(\.isLink).count == 2)
+        try check(Set(plan.items.map(\.id)) == Set([link.path,shared.path,original.path]))
+        try check(fm.fileExists(atPath:link.path) && fm.fileExists(atPath:shared.path))
+        do {
+            try plan.moveToTrash { url in
+                if url.path == original.path {throw CocoaError(.fileWriteNoPermission)}
+                return try recycle(url)
+            }
+            try check(false)
+        } catch SkillRemovalError.failed {}
+        try check(fm.fileExists(atPath:link.path) && fm.fileExists(atPath:shared.path))
+        try check(fm.contentsOfDirectory(atPath:bin.path).isEmpty)
+        let updated = try await scanner.removalPlan(for:skill,destination:archive,preferences:.init())
+        try updated.moveToTrash(using:recycle)
+        let after = await scanner.scan(destination:archive,copyNew:true)
+        try check(after.skills.isEmpty && !after.pending && !fm.fileExists(atPath:original.path))
+        try check((try? fm.destinationOfSymbolicLink(atPath:link.path)) == nil)
+        print("PASS personal skill removal, linked installs, synced original, rollback and rescan")
+
+        let local = places.codex.appending(path:"duplicate")
+        let copy = archive.appending(path:"duplicate")
+        try add(local,"duplicate")
+        try fm.copyItem(at:local,to:copy)
+        let duplicate = try await find("duplicate")
+        let both = try await scanner.removalPlan(for:duplicate,destination:archive,preferences:.init())
+        try check(Set(both.items.map(\.id)) == Set([local.path,copy.path]))
+        try "different".write(to:copy.appending(path:"keep"),atomically:true,encoding:.utf8)
+        do {
+            try await scanner.trashSkill(duplicate,confirmed:both,destination:archive,preferences:.init())
+            try check(false)
+        } catch SkillRemovalError.changed {}
+        try check(fm.fileExists(atPath:local.path) && fm.fileExists(atPath:copy.path))
+        let conflict = try await find("duplicate")
+        let one = try await scanner.removalPlan(for:conflict,destination:archive,preferences:.init())
+        try check(one.items.map(\.id) == [local.path])
+        try one.moveToTrash(using:recycle)
+        try check(fm.fileExists(atPath:copy.appending(path:"keep").path))
+        let archiveOnly = try await find("duplicate")
+        let last = try await scanner.removalPlan(for:archiveOnly,destination:archive,preferences:.init())
+        try check(last.items.map(\.id) == [copy.path] && last.synced)
+        try last.moveToTrash(using:recycle)
+        print("PASS verified copies, stale confirmation, same-name conflict and archive-only skill")
+
+        let outside = root.appending(path:"unrelated")
+        try add(outside,"external")
+        try fm.createSymbolicLink(at:link,withDestinationURL:outside)
+        let external = try await find("external")
+        let onlyLink = try await scanner.removalPlan(for:external,destination:archive,preferences:.init())
+        try check(onlyLink.items.map(\.id) == [link.path] && !onlyLink.synced)
+        try onlyLink.moveToTrash(using:recycle)
+        try check(fm.fileExists(atPath:outside.appending(path:"SKILL.md").path))
+        let deepseek = AgentSource.deepseek.folder(in:places)
+        try fm.createDirectory(at:deepseek,withIntermediateDirectories:true)
+        let file = deepseek.appending(path:"single.md")
+        try "---\nname: single\ndescription: fixture\n---\n".write(to:file,atomically:true,encoding:.utf8)
+        let single = try await find("single")
+        let oneFile = try await scanner.removalPlan(for:single,destination:archive,preferences:.init())
+        try check(oneFile.items.map(\.id) == [file.path])
+        try oneFile.moveToTrash(using:recycle)
+        try check(fm.fileExists(atPath:deepseek.path))
+        var preferences = ScanPreferences()
+        try check(preferences.add(outside,locations:places,destination:archive) == nil)
+        let project = try await find("external",prefs:preferences)
+        let manifest = try await scanner.removalPlan(for:project,destination:archive,preferences:preferences)
+        try check(manifest.items.map(\.id) == [outside.appending(path:"SKILL.md").path])
+        try manifest.moveToTrash(using:recycle)
+        try check(fm.fileExists(atPath:outside.path))
+        try add(places.system.appending(path:"system"),"system")
+        try add(places.plugins.appending(path:"vendor/test/1/skills/plugin"),"plugin")
+        for name in ["system","plugin"] {
+            let fixed = try await find(name)
+            do {
+                _ = try await scanner.removalPlan(for:fixed,destination:archive,preferences:.init())
+                try check(false)
+            } catch SkillRemovalError.protectedPath {}
+            try check(fm.fileExists(atPath:fixed.file.path))
+        }
+        print("PASS standalone Markdown, scan-root protection, external links and read-only system and plugin skills")
+    }
+
     static func checkLaunchPosition() {
         let primary = CGRect(x:0,y:60,width:2560,height:1350)
+        let left = CGRect(x:-2560,y:65,width:2560,height:1410)
+        let right = primary.offsetBy(dx:2560,dy:0)
+        let above = primary.offsetBy(dx:0,dy:1500)
+        let screens = [primary,left,right,above]
         let saved = CGRect(x:582,y:199,width:1368,height:1055)
-        precondition(LibraryLaunchPosition.frame(for:saved,in:primary) == saved)
-        for offset in [-2560, 2560, -900] {
-            let restored = saved.offsetBy(dx:CGFloat(offset),dy:0)
-            let frame = LibraryLaunchPosition.frame(for:restored,in:primary)
-            precondition(primary.contains(frame) && frame.size == saved.size)
-            precondition(abs(frame.midX-primary.midX) <= 0.5 && abs(frame.midY-primary.midY) <= 0.5)
+        let shifted = CGRect(x:852,y:60,width:1708,height:1350)
+        let suite = "WindowTest-" + UUID().uuidString
+        let defaults = UserDefaults(suiteName:suite)!
+        defer {defaults.removePersistentDomain(forName:suite)}
+        precondition(LibraryLaunchPosition.savedFrame(in:defaults) == nil)
+        for restored in [saved, saved.offsetBy(dx:-2560,dy:0), saved.offsetBy(dx:2560,dy:0),
+                         saved.offsetBy(dx:0,dy:1500), saved.offsetBy(dx:-900,dy:0),
+                         CGRect(x:-1707,y:65,width:1708,height:1410)] {
+            defaults.set(NSStringFromRect(restored),forKey:LibraryLaunchPosition.frameKey)
+            let previous = LibraryLaunchPosition.savedFrame(in:defaults)
+            precondition(previous == restored)
+            precondition(LibraryLaunchPosition.frame(for:previous,restored:shifted,in:screens,fallback:primary) == restored)
+            precondition(LibraryLaunchPosition.frame(for:nil,restored:restored,in:screens,fallback:primary) == restored)
         }
+        // Removing one monitor should only move windows that are no longer reachable.
+        let disconnected = saved.offsetBy(dx:-2560,dy:0)
+        precondition(LibraryLaunchPosition.frame(for:disconnected,restored:saved,in:[primary],fallback:primary) == saved)
+        let rescued = LibraryLaunchPosition.frame(for:nil,restored:disconnected,in:[primary,right],fallback:right)
+        precondition(right.contains(rescued) && rescued.size == saved.size)
+        let hiddenTitle = saved.offsetBy(dx:0,dy:400)
+        precondition(primary.contains(LibraryLaunchPosition.frame(for:nil,restored:hiddenTitle,in:[primary],fallback:primary)))
         let smaller = CGRect(x:72,y:0,width:1200,height:780)
-        precondition(LibraryLaunchPosition.frame(for:saved,in:smaller) == smaller)
-        print("PASS primary display placement, external displays, straddling and smaller screens")
+        precondition(LibraryLaunchPosition.frame(for:nil,restored:saved,in:[smaller],fallback:smaller) == smaller)
+        print("PASS restored window position across displays, straddling, disconnection and smaller screens")
     }
 
     static func main() async throws {
         checkLaunchPosition()
+        do {try await checkSkillRemoval()} catch {print("FAIL personal skill removal",error); exit(1)}
+        checkPromptWaterfall()
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("GBY-test-"+UUID().uuidString)
         let config = Locations(home:root)
         let dest = config.defaultLibrary
         let guide = try JSONDecoder().decode([String:Guide].self,from:Data(contentsOf:URL(fileURLWithPath:"Resources/Guide.json")))
-        try checkArtwork(guide)
+        try await checkArtwork(guide)
         checkExamples(guide)
         try await checkUnderstanding(guide)
         try await checkAI()
@@ -983,6 +1197,7 @@ import ImageIO
         }
         try fm.createDirectory(at:dest,withIntermediateDirectories:true)
         defer { try? fm.removeItem(at:root) }
+        try await checkUpdates(root)
         try await checkManualRefresh(root.appendingPathComponent("ManualRefresh"))
         try checkDistribution(root.appendingPathComponent("Isolated"))
         try checkSettings(root.appendingPathComponent("Profiles"))
@@ -1118,6 +1333,109 @@ private let testReply = """
 {"title":"跟进待办","text":"按负责人整理未完成的事项。"},
 {"title":"记录分歧","text":"列出讨论中尚未解决的分歧。"}]}
 """
+
+private actor ReleaseProbe {
+    let release: AppRelease
+    var calls = 0
+    init(_ release:AppRelease) {self.release = release}
+    func fetch(_ current:String) -> AppRelease? {calls += 1; return release}
+}
+
+extension Verify {
+    @MainActor static func checkUpdates(_ root:URL) async throws {
+        let digest = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        let name = "GBY-SkillLibrary-1.10.1-macOS-universal.dmg"
+        let json = """
+        {"tag_name":"v1.10.1","draft":false,"prerelease":false,"assets":[
+            {"name":"\(name)","size":3,"digest":"\(digest)",
+             "browser_download_url":"https://github.com/22646998/GBY-SkillLibrary/releases/download/v1.10.1/\(name)"}]}
+        """
+        func parse(_ value:String, _ current:String = "1.9.9") throws -> AppRelease? {
+            try AppRelease.available(in:Data(value.utf8),current:current)
+        }
+        guard let release = try parse(json), release.version == "1.10.1",
+              try parse(json,"1.10.1") == nil, try parse(json,"2.0.0") == nil else {
+            throw UpdateError.invalidRelease
+        }
+        for (key,bad) in [("1.10.1","1.10.1-beta"),("1.10.1","1.10.01"),("1.10.1","../app"),
+                          ("\"draft\":false","\"draft\":true"),("\"prerelease\":false","\"prerelease\":true"),
+                          ("github.com/","github.com.example/"),("22646998","other"),("https:","http:"),
+                          ("universal.dmg","universal.zip"),(digest,""),("\"size\":3","\"size\":0")] {
+            do { _ = try parse(json.replacingOccurrences(of:key,with:bad)); throw UpdateError.invalidPackage }
+            catch UpdateError.invalidRelease {}
+        }
+        let image = root.appending(path:"test.dmg")
+        try Data("abc".utf8).write(to:image)
+        try release.verify(image:image)
+        for wrong in ["xyz","ab"] {
+            try Data(wrong.utf8).write(to:image)
+            do {try release.verify(image:image);throw UpdateError.install}
+            catch UpdateError.invalidPackage {}
+        }
+        print("PASS update version ordering, stable release, repository, DMG size and checksum")
+
+        let page = AppRelease.releases.appending(path:"tag/v1.10.1")
+        let link = "<a href=\"\(release.url.path)\">DMG</a>"
+        let sha = "<span>\(digest)</span>"
+        let row = "<li>\(link)\(sha)</li>"
+        guard try AppRelease.pageVersion(page,current:"1.9.9") == release.version,
+              try AppRelease.pageVersion(page,current:"1.11.0") == nil,
+              try AppRelease.fromAssets(Data(row.utf8),version:release.version,bytes:3) == release else {
+            throw UpdateError.invalidRelease
+        }
+        for bad in ["https://example.com/tag/v1.10.1",page.absoluteString + "-preview"] {
+            do {_ = try AppRelease.pageVersion(URL(string:bad),current:"1.9.9");throw UpdateError.install}
+            catch UpdateError.invalidRelease {}
+        }
+        for bad in ["<li>\(link)</li><li>\(sha)</li>",row.replacingOccurrences(of:name,with:"other.dmg")] {
+            do {_ = try AppRelease.fromAssets(Data(bad.utf8),version:release.version,bytes:3);throw UpdateError.install}
+            catch UpdateError.invalidRelease {}
+        }
+        print("PASS rate-limit fallback rejects foreign tags and unrelated asset digests")
+
+        let suite = "GBY-Update-Tests-" + UUID().uuidString
+        let defaults = UserDefaults(suiteName:suite)!
+        defer {defaults.removePersistentDomain(forName:suite)}
+        let probe = ReleaseProbe(release)
+        let updates = AppUpdates(defaults:defaults,current:"1.9.9",fetch:{await probe.fetch($0)})
+        precondition(updates.automatic)
+        await updates.checkIfDue()
+        await updates.checkIfDue()
+        precondition(updates.availableVersion == release.version && updates.phase == .idle)
+        await updates.install {"编辑中"}
+        precondition(updates.issue == "编辑中")
+        let cached = AppUpdates(defaults:defaults,current:"1.9.9",fetch:{await probe.fetch($0)})
+        await cached.checkIfDue()
+        let count = await probe.calls
+        precondition(count == 1 && cached.availableVersion == release.version)
+        cached.automatic = false
+        let newer = AppUpdates(defaults:defaults,current:"1.11.0",fetch:{_ in throw UpdateError.unavailable})
+        await newer.checkIfDue()
+        precondition(!newer.automatic && newer.availableVersion == nil && newer.issue == nil)
+        await newer.check()
+        precondition(newer.issue != nil && newer.lastCheck == nil && newer.phase == .idle)
+        print("PASS daily update cache, manual checks, offline errors and editing protection")
+
+        let old = root.appending(path:"old.app")
+        let new = root.appending(path:"new.app")
+        let fm = FileManager.default
+        for folder in [old,new] {try fm.createDirectory(at:folder,withIntermediateDirectories:false)}
+        precondition(!UpdateInstaller.canReplace(old,current:"1.9.9"))
+        let marker = old.appending(path:"original")
+        try Data().write(to:marker)
+        do {
+            try await UpdateInstaller.replace(old,with:new) { app in
+                precondition(app == old && !fm.fileExists(atPath:marker.path))
+                throw UpdateError.unavailable
+            }
+            throw UpdateError.install
+        } catch UpdateError.restart {}
+        precondition(fm.fileExists(atPath:marker.path))
+        try await UpdateInstaller.replace(old,with:new) { app in precondition(app == old) }
+        precondition(!fm.fileExists(atPath:marker.path))
+        print("PASS atomic application replacement and rollback on launch failure")
+    }
+}
 
 private final class ModelProtocol:URLProtocol,@unchecked Sendable {
     override class func canInit(with request:URLRequest) -> Bool {true}

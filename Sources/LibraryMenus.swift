@@ -23,7 +23,7 @@ struct LibraryAction: Identifiable {
 
 extension Library {
     func skillActions(_ skill:Skill) -> [LibraryAction] {
-        [
+        var actions = [
             LibraryAction("复制用法","copy"){self.copy(skill.exampleToCopy,message:"用法已复制")},
             LibraryAction("新增用法…","circle-plus"){self.panel = .prompt(skill,nil)},
             LibraryAction("复制英文名","text-size"){self.copy(skill.name,message:"英文名已复制")},
@@ -36,6 +36,13 @@ extension Library {
             LibraryAction(skill.singleFile == nil ? "查看 SKILL.md":"查看原文","file-text",divider:true){self.panel = .original(skill)},
             LibraryAction("在访达中显示","folder-open"){skill.reveal()}
         ]
+        if skill.origin == .mine {
+            actions.append(LibraryAction("删除技能…","trash",iconTint:.red,divider:true) {
+                guard self.panel == nil else {return}
+                self.panel = .deleteSkill(skill)
+            })
+        }
+        return actions
     }
 
     func directoryActions(_ scope:Scope) -> [LibraryAction] {
@@ -63,6 +70,77 @@ extension Library {
             })
         }
         return actions
+    }
+}
+
+struct SkillRemovalSheet: View {
+    let skill: Skill
+    let library: Library
+    @State private var plan: SkillRemoval?
+    @State private var problem: String?
+    @State private var removing = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:16) {
+            HStack(spacing:10) {
+                Image(systemName:"trash").foregroundStyle(.red)
+                Text("删除个人技能？")
+            }.font(.title2.weight(.semibold))
+            Text(verbatim:skill.guide.title).font(.headline).lineLimit(2)
+            if let problem {
+                Text(verbatim:problem).foregroundStyle(.red).textSelection(.enabled)
+            } else if let plan {
+                Text("技能将从库中移除。以下项目会移到废纸篓，文件夹内的所有内容也会一起移走。")
+                ScrollView {
+                    VStack(alignment:.leading,spacing:10) {
+                        ForEach(plan.items) { item in
+                            if item.id != plan.items.first?.id {Divider()}
+                            VStack(alignment:.leading,spacing:4) {
+                                Text("\(item.inLibrary && plan.synced ? "同步目录" : item.source) · \(item.kind.rawValue)")
+                                    .font(.callout.weight(.medium))
+                                Text(verbatim:(item.url.path as NSString).abbreviatingWithTildeInPath)
+                                    .font(.callout).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal:false,vertical:true).textSelection(.enabled)
+                            }
+                        }
+                    }.frame(maxWidth:.infinity,alignment:.leading).padding(12)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight:190)
+                .fixedSize(horizontal:false,vertical:true)
+                .background(Color.libraryPane,in:RoundedRectangle(cornerRadius:12))
+                if plan.synced {
+                    Label("其他同步设备也会删除此技能。",systemImage:"exclamationmark.triangle.fill")
+                        .foregroundStyle(.red).font(.callout.weight(.medium))
+                }
+                if skill.state == "同名不同内容" {
+                    Text("同步目录里的同名版本内容不同，将保留并单独显示。").foregroundStyle(.secondary)
+                }
+            } else {
+                ProgressView("正在检查文件位置…").controlSize(.small)
+            }
+            HStack {
+                Spacer()
+                Button(problem == nil ? "取消" : "关闭") {dismiss()}
+                    .keyboardShortcut(.cancelAction).disabled(removing)
+                if let plan, problem == nil {
+                    Button(removing ? "正在移到废纸篓…" : "移到废纸篓",role:.destructive) {
+                        removing = true
+                        Task {
+                            do {try await library.deleteSkill(skill,confirmed:plan)}
+                            catch {problem = error.localizedDescription; removing = false}
+                        }
+                    }.buttonStyle(.borderedProminent).tint(.red).disabled(removing)
+                }
+            }.controlSize(.large)
+        }
+        .padding(24).frame(width:480)
+        .interactiveDismissDisabled(removing)
+        .task {
+            do {plan = try await library.removalPlan(for:skill)}
+            catch {problem = error.localizedDescription}
+        }
     }
 }
 

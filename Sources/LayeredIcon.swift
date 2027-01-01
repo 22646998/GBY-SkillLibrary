@@ -73,9 +73,7 @@ struct SkillIcon: View {
     var body: some View {
         let art = skill.artwork
         if CardArtwork.cards.isEmpty {
-            let icons = IconDirectory.bundled
-            let image = icons.skills[skill.name] ?? icons.skills[skill.folder.lastPathComponent]
-                ?? icons.sidebar[skill.category] ?? "puzzle"
+            let image = art == .generic ? (IconDirectory.bundled.sidebar[skill.category] ?? "puzzle") : art.file
             LayeredIcon(name:image,size:size * 0.84).frame(width:size,height:size)
         } else {
             LayeredIcon(name:art.file,size:size * art.size / 56,folder:"Thiings",localImage:art.cachedURL)

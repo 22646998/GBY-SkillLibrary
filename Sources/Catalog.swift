@@ -173,6 +173,10 @@ struct SkillCardOrder: Codable, Equatable {
 
     mutating func remove(_ scope:Scope) {saved[scope] = nil}
 
+    mutating func removeSkill(_ id:String) {
+        for scope in saved.keys {saved[scope]?.removeAll { $0 == id }}
+    }
+
     init(defaults:UserDefaults) {
         if let data = defaults.data(forKey:Self.key),
            let order = try? JSONDecoder().decode(Self.self,from:data) {
@@ -722,15 +726,15 @@ actor LibraryScanner {
         var seen = Set<String>()
         var seenPaths = Set<String>()
         var mine = [Skill]()
-        // Preserve the existing copy policy. Additional agents and user-selected
-        // scan folders are always read-only and never enter the publisher.
+        // Only Codex and Agents participate in automatic copying.
         for kind in [AgentSource.codex,.shared] where !preferences.disabled.contains(kind.rawValue) {
             let location = kind.folder(in:locations)
             for path in dirs(location) {
                 let src = path.resolvingSymlinksInPath().standardizedFileURL
                 let key = path.lastPathComponent, target = archive.appendingPathComponent(key)
                 let provider = kind == .codex ? "Codex" : "Agents"
-                let install = SkillInstallation(sourceID:kind.rawValue,title:provider,file:path.appendingPathComponent("SKILL.md"))
+                let install = SkillInstallation(sourceID:kind.rawValue,title:provider,file:path.appendingPathComponent("SKILL.md"),
+                                                personalRoot:location)
                 if seenPaths.contains(src.path), let first = mine.firstIndex(where:{$0.folder.path == src.path}) {
                     mine[first].installations.append(install)
                     seen.insert(key)
@@ -781,6 +785,9 @@ actor LibraryScanner {
                 } else if src.path.hasPrefix(archive.path+"/") && report.hasFolder {
                     item.state = "已关联技能库"; item.inLibrary = true
                 }
+                if item.inLibrary {
+                    item.installations[0].libraryCopy = src.path.hasPrefix(archive.path + "/") ? src : target
+                }
                 mine.append(item)
             }
         }
@@ -788,7 +795,7 @@ actor LibraryScanner {
         if report.hasFolder {
             for path in dirs(archive) where !seen.contains(path.lastPathComponent) && !seenPaths.contains(path.resolvingSymlinksInPath().path) {
                 if var item = entry(path,origin:.mine,provider:"技能库",key:"mine:"+path.lastPathComponent,state:"仅在技能库",archived:true) {
-                    item.installations = [SkillInstallation(sourceID:"archive",title:item.provider,file:item.file)]
+                    item.installations = [SkillInstallation(sourceID:"archive",title:item.provider,file:item.file,personalRoot:archive)]
                     mine.append(item)
                 }
             }
@@ -973,7 +980,7 @@ actor LibraryScanner {
             let key = primary ? source.id : "\(source.id):\(root.url.deletingLastPathComponent().lastPathComponent)"
             let package = SkillPackage(folder:root.url,key:"external:" + key)
             // Personal .agents/skills bundles already went through the original
-            // copy pipeline. Standalone files and all new roots are read-only.
+            // copy pipeline. Standalone files and all new roots are scan-only here.
             if source.agent != .shared || !primary {
                 found += skills(in:package,source:source)
             }
@@ -999,9 +1006,10 @@ actor LibraryScanner {
                 if source.agent == .deepseek && !validSkill(folder) {return}
                 if var item = entry(folder,origin:plugin == nil ? .mine : .plugin,
                                     provider:plugin ?? source.provider,key:package.key + "/" + relative.joined(separator:"/"),
-                                    state:plugin == nil ? "只读" : "插件技能 · 只读") {
+                                    state:plugin == nil ? "仅在本机" : "插件技能 · 只读") {
                     item.pluginDisplayName = plugin
-                    item.installations = [.init(sourceID:source.id,title:source.provider,file:manifest)]
+                    item.installations = [.init(sourceID:source.id,title:source.provider,file:manifest,
+                                                personalRoot:plugin == nil ? root : nil)]
                     found.append(item)
                 }
                 return
@@ -1029,8 +1037,8 @@ actor LibraryScanner {
         for file in files.sorted(by:{$0.path < $1.path}) where file.pathExtension == "md" && file.lastPathComponent != "SKILL.md" {
             guard source.agent == .opencode || validSkill(root,file:file) else {continue}
             if var item = entry(root,origin:.mine,provider:source.provider,key:"markdown:\(key)/\(file.lastPathComponent)",
-                                state:"只读",singleFile:file) {
-                item.installations = [.init(sourceID:source.id,title:source.provider,file:file)]
+                                state:"仅在本机",singleFile:file) {
+                item.installations = [.init(sourceID:source.id,title:source.provider,file:file,personalRoot:root)]
                 found.append(item)
             }
         }

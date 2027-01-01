@@ -25,6 +25,7 @@ struct GBYApp: App {
     var body: some Scene {
         Window("GBY技能库",id:"library") {
             LibraryWindow(library:library,searchRequest:searchRequest)
+                .disabled(library.updates.phase == .restarting)
                 .frame(minWidth:LibraryWindow.minimumWidth,minHeight:530)
                 .background(LibraryLaunchPosition())
                 .onAppear { library.start(showPrompts:CommandLine.arguments.contains("--show-prompts")) }
@@ -33,6 +34,9 @@ struct GBYApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             SidebarCommands()
+            CommandGroup(after:.appInfo) {
+                UpdateSettingsButton(library:library,check:true)
+            }
             CommandGroup(after:.newItem) {
                 Button("新建提示词") {library.beginPrompt()}
                     .keyboardShortcut("n").disabled(!library.canBeginPrompt)
@@ -66,7 +70,7 @@ struct GBYApp: App {
         Settings { Preferences(library:library).disabled(library.needsSetup) }
             .windowStyle(.hiddenTitleBar)
         MenuBarExtra {
-            StatusMenu(library:library).disabled(library.needsSetup)
+            StatusMenu(library:library).disabled(library.needsSetup || library.updates.phase == .restarting)
         } label: {
             if let mark = LibraryBrand.menuMark {
                 Image(nsImage:mark).renderingMode(.original).accessibilityLabel("GBY技能库")
@@ -116,6 +120,21 @@ private struct MenuWindowAnchor: NSViewRepresentable {
         return view
     }
     func updateNSView(_ view:Anchor,context:Context) {}
+}
+
+private struct UpdateSettingsButton: View {
+    let library: Library
+    let check: Bool
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        Button(check ? "检查更新…" : "有新版本") {
+            library.preferencePage = .general
+            openSettings()
+            if check {Task {await library.updates.check()}}
+        }
+        .disabled(library.needsSetup || library.editingModelSettings || library.updates.installing)
+    }
 }
 
 private struct SyncSettingsButton<Label:View>: View {
@@ -550,6 +569,7 @@ struct LibraryWindow: View {
                 switch panel {
                 case .edit(let row): AnnotationEditor(item:row,library:library)
                 case .original(let row): OriginalText(skill:row)
+                case .deleteSkill(let row): SkillRemovalSheet(skill:row,library:library)
                 case .prompt(let row,let existing): PromptEditor(skill:row,existing:existing,library:library)
                 case .editCategory(let value): PromptCategoryEditor(library:library,existing:value)
                 case .rename(let scope): SidebarRenameEditor(library:library,scope:scope)
@@ -709,6 +729,10 @@ struct Directory:View {
                     }
                 }.buttonStyle(.plain).help("查看同步详情")
                 Spacer()
+                if library.updates.availableVersion != nil {
+                    UpdateSettingsButton(library:library,check:false)
+                        .buttonStyle(.plain).font(.callout).foregroundStyle(.blue)
+                }
                 SettingsLink {Image(systemName:"gearshape")}.buttonStyle(.plain).help("设置")
             }.padding(.horizontal,16).padding(.vertical,16)
         }
@@ -1134,6 +1158,8 @@ struct LibraryColumn: View {
     static let inset: CGFloat = 20
 
     @Bindable var library: Library
+    @AppStorage("promptWaterfall") private var promptWaterfall = false
+    @State private var promptNavigation = WaterfallNavigation<UUID>()
     @FocusState private var focused: Bool
     @State private var needsScroller = false
     @Environment(\.colorSchemeContrast) private var contrast
@@ -1156,11 +1182,11 @@ struct LibraryColumn: View {
                 Text(prompts ? "\(library.promptResults.count) 条" : "\(library.filtered.count) 项")
                     .font(.callout).foregroundStyle(emptySearch ? muted : Color.secondary).monospacedDigit()
                 if prompts {
-                    Button {library.beginPrompt()} label: {
-                        Image(systemName:"plus.circle").foregroundStyle(emptySearch ? muted : Color.libraryBlack)
+                    Picker("提示词视图",selection:$promptWaterfall) {
+                        Image(systemName:"list.bullet").tag(false).accessibilityLabel("列表").help("列表")
+                        Image(systemName:"square.grid.2x2").tag(true).accessibilityLabel("双列瀑布流").help("双列瀑布流")
                     }
-                    .disabled(!library.canBeginPrompt)
-                    .buttonStyle(.borderless).help("新建提示词  ⌘N").accessibilityLabel("新建提示词")
+                    .labelsHidden().pickerStyle(.segmented).fixedSize()
                 }
             }
             .padding(.horizontal,Self.inset).frame(width:contentWidth)
@@ -1176,7 +1202,9 @@ struct LibraryColumn: View {
                     .foregroundStyle(muted)
                     .frame(maxWidth:.infinity,maxHeight:.infinity)
             } else if prompts {
-                PromptList(library:library,focus:$focused,contentWidth:contentWidth)
+                PromptList(library:library,focus:$focused,contentWidth:contentWidth,
+                           waterfall:promptWaterfall ? promptNavigation : nil)
+                    .id(promptWaterfall)
                     .id(library.scope)
             } else if library.filtered.isEmpty {
                 EmptySkillsView(library:library)
@@ -1212,7 +1240,10 @@ struct LibraryColumn: View {
         // Keep one focus target when switching between the two card layouts.
         .focusable().focusEffectDisabled().focused($focused)
         .onMoveCommand { direction in
-            if library.isPromptMode {
+            if library.isPromptMode && promptWaterfall {
+                library.selectedPrompt = promptNavigation.next(direction,from:library.selectedPrompt,
+                                                               first:library.promptResults.first?.id)
+            } else if library.isPromptMode {
                 move(direction,items:library.promptResults,selection:$library.selectedPrompt,columns:1)
             } else {
                 move(direction,items:library.filtered,selection:$library.selection,columns:2)
@@ -1267,6 +1298,7 @@ struct LibraryCards<Item: Identifiable, Card: View, Accessory: View>: View {
     let columns: Int
     let focus: FocusState<Bool>.Binding
     let contentWidth: CGFloat
+    var waterfall: WaterfallNavigation<Item.ID>? = nil
     var reorder: ((Item.ID,Item.ID,Bool) -> Void)? = nil
     var dragSkill: ((Item) -> Skill)? = nil
     var moveToCategory: ((Item.ID,Scope) -> Void)? = nil
@@ -1292,12 +1324,21 @@ struct LibraryCards<Item: Identifiable, Card: View, Accessory: View>: View {
 
     private var sortable: Bool {reorder != nil && items.count > 1}
 
+    @ViewBuilder private func grid<Content:View>(@ViewBuilder content:() -> Content) -> some View {
+        if waterfall != nil {
+            TwoColumnWaterfall(width:contentWidth - 2 * LibraryColumn.inset) {content()}
+        } else {
+            LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:columns),spacing:10) {content()}
+        }
+    }
+
     var body: some View {
         let enabled = dragSkill != nil
+        let measureCards = enabled || waterfall != nil
         let width = contentWidth
         ScrollViewReader { reader in
             ScrollView {
-                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:columns),spacing:10) {
+                grid {
                     ForEach(Array(items.enumerated()),id:\.element.id) { index,item in
                         let selected = selection == item.id
                         let highlighted = drag == nil && hovered == item.id
@@ -1313,13 +1354,17 @@ struct LibraryCards<Item: Identifiable, Card: View, Accessory: View>: View {
                         .overlay(alignment:.topTrailing) { accessory(item) }
                         .libraryContextMenu { menu(item) }
                         .opacity(!cancelled && drag?.id == item.id ? 0.32 : 1)
-                        .modifier(CardPop(index:index,presented:presented))
+                        .modifier(CardPop(index:index,presented:presented,threshold:waterfall == nil ? 0.5 : 0.12))
                         .onGeometryChange(for:CGRect.self) { geometry in
-                            enabled ? geometry.frame(in:.named("cardContent")) : .zero
+                            measureCards ? geometry.frame(in:.named("cardContent")) : .zero
                         } action: { rect in
-                            frames[item.id] = rect.isEmpty ? nil : rect
+                            if let waterfall {waterfall.frames[item.id] = rect.isEmpty ? nil : rect}
+                            else {frames[item.id] = rect.isEmpty ? nil : rect}
                         }
-                        .onDisappear {frames[item.id] = nil}
+                        .onDisappear {
+                            waterfall?.frames[item.id] = nil
+                            frames[item.id] = nil
+                        }
                         .zIndex(highlighted ? 1 : 0)
                         .onHover { inside in
                             guard inside, hovered != item.id else {return}
@@ -1531,7 +1576,7 @@ struct ItemMenu:View {
     var body:some View {
         ForEach(library.skillActions(skill)) { action in
             if action.divider {Divider()}
-            Button(action.title) {action.run()}.disabled(!action.enabled)
+            Button(action.title,role:action.icon == "trash" ? .destructive : nil) {action.run()}.disabled(!action.enabled)
         }
     }
 }

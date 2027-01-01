@@ -36,6 +36,17 @@ struct PromptImage: Identifiable, Codable, Equatable, Hashable, Sendable {
         let safe = fileExtension.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
         return id.uuidString + "." + safe
     }
+
+    // Read only the image header. The thumbnail decoder also applies EXIF rotation.
+    static func coverRatio(at url:URL) -> CGFloat {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL,nil),
+              let info = CGImageSourceCopyPropertiesAtIndex(source,0,nil) as? [CFString:Any],
+              let width = info[kCGImagePropertyPixelWidth] as? CGFloat,
+              let height = info[kCGImagePropertyPixelHeight] as? CGFloat,
+              width > 0, height > 0 else {return 1}
+        let orientation = info[kCGImagePropertyOrientation] as? Int ?? 1
+        return (5...8).contains(orientation) ? height / width : width / height
+    }
 }
 
 struct LibraryPrompt: Identifiable, Codable, Equatable, Sendable {
