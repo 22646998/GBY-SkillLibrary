@@ -39,3 +39,8 @@
 .DS_Store
 xcuserdata/
 *.xcuserstate
+!/Vendor/
+/Vendor/*
+!/Vendor/KubaiIcons/
+/Vendor/KubaiIcons/.build/
+/Vendor/KubaiIcons/.swiftpm/
