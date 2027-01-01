@@ -43,8 +43,12 @@ struct LibraryCardSurface: ViewModifier {
     @Environment(\.pixelLength) private var pixel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    static func shape(inset: CGFloat = 0) -> RoundedRectangle {
+        RoundedRectangle(cornerRadius: max(0, 15 - inset), style: .continuous)
+    }
+
     func body(content: Content) -> some View {
-        let cardShape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        let cardShape = Self.shape()
         content
             .background {
                 cardShape.fill(highlighted && !selected ? Color(white: 0.945) : .white)

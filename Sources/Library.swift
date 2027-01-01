@@ -10,6 +10,8 @@ extension Scope {
         case .promptShelf: "提示词"
         case .promptCategory: "提示词分类"
         case .source(let item): item.rawValue
+        case .software(let app): app.name
+        case .softwareSection(_,let kind): kind.rawValue
         case .category(_,let name): name
         }
     }
@@ -112,7 +114,7 @@ final class Library {
         return nil
     }
     var active: Skill? {
-        guard !isPromptMode, let selection else {return nil}
+        guard newPromptDraft == nil, !isPromptMode, let selection else {return nil}
         return filtered.first { $0.id == selection }
     }
     var isPromptMode: Bool {scope?.isPromptScope == true}
@@ -136,6 +138,7 @@ final class Library {
     private(set) var promptResults = [LibraryPrompt]()
     var selectedPrompt: UUID?
     var currentPrompt: LibraryPrompt? {
+        if let draft = newPromptDraft {return draft.item.canSave ? draft.item : nil}
         guard isPromptMode, let selectedPrompt else {return nil}
         return promptResults.first { $0.id == selectedPrompt }
     }
@@ -145,6 +148,7 @@ final class Library {
     var shelfError: String?
     private(set) var promptDraft: PromptDraft?
     var visibleDraft: PromptDraft? {promptDraft?.isPaused == true ? nil : promptDraft}
+    var newPromptDraft: PromptDraft? {visibleDraft?.isNew == true ? visibleDraft : nil}
     private(set) var writingPrompt = false
     var canBeginPrompt: Bool { !needsSetup && panel == nil && promptDraft == nil && !writingPrompt }
     var favorites: Set<String>
@@ -336,7 +340,7 @@ final class Library {
         let copying = autoCopy
         let result = await scanner.scan(destination:url,copyNew:copying,knownDates:knownDates,
                                         preferences:options,aliases:sourceAliases,forceReload:manual,
-                                        importingSources:recognition.needsSourceBaseline)
+                                        importingSources:recognition.sourcesToImport)
         guard url == destination, options == scanPreferences, copying == autoCopy else {needsScan=true;return}
         recognition.recordSourceUpgrade(result.skills,knownDates:knownDates)
         if sourceStatus != result.statuses {sourceStatus = result.statuses}
@@ -519,6 +523,10 @@ final class Library {
         for row in skills {
             c[.source(row.origin),default:0]+=1
             c[.category(row.origin, row.category),default:0]+=1
+            if let app = row.software {
+                c[.software(app),default:0]+=1
+                c[.softwareSection(app,row.origin),default:0]+=1
+            }
             if favorites.contains(row.id) {c[.favorites,default:0]+=1}
         }
         counts=c
@@ -528,6 +536,10 @@ final class Library {
         })
         if case .category(let origin,let name) = scope, subcategories[origin]?.contains(name) != true {
             self.scope = .source(origin)
+        }
+        if let scope {
+            let root = scope.parent ?? scope
+            if case .software = root, c[root] == nil {self.scope = .all}
         }
         updateList()
     }
@@ -541,7 +553,8 @@ final class Library {
         }
         let matches = Search.matching(query,in:skills,browsing:selected,favorites:favorites,prompts:prompts) { row in
             [self.sidebarPreferences[.category(row.origin,row.category)]?.name,
-             self.sidebarPreferences[.source(row.origin)]?.name].compactMap { $0 }
+             self.displayName(for:row.navigationScope),row.navigationScope.parent.map { self.displayName(for:$0) }]
+                .compactMap { $0 }
         }
         let results = isSearching ? matches : cardOrder.arrange(matches,in:selected)
         if filtered != results {filtered=results}
@@ -690,8 +703,9 @@ final class Library {
             peers = categoryChoices(for:source).map { .category(source,$0) }
         case .promptCategory:
             peers = [.promptShelf,.promptCategory(nil)] + shelf.categories.map { .promptCategory($0.id) }
-        case .all,.favorites,.source,.promptShelf:
-            var roots: [Scope] = [.all,.favorites,.promptShelf] + Origin.allCases.map { .source($0) }
+        case .softwareSection(let app,_): peers = app.sections
+        case .all,.favorites,.source,.software,.promptShelf:
+            var roots: [Scope] = [.all,.favorites,.promptShelf] + sourceScopes
             if target == .promptShelf {
                 roots += [.promptCategory(nil)] + shelf.categories.map { .promptCategory($0.id) }
             }
@@ -899,13 +913,25 @@ final class Library {
     }
 
     func skillLocation(_ skill:Skill) -> String {
-        let source = displayName(for:.source(skill.origin))
-        let category = displayName(for:.category(skill.origin,skill.category))
-        return source + "  ›  " + category
+        let leaf = skill.navigationScope
+        return [leaf.parent,leaf].compactMap { $0 }.map { displayName(for:$0) }.joined(separator:"  ›  ")
+    }
+
+    func skillSource(_ skill:Skill) -> String {
+        guard let app = skill.software else {
+            return displayName(for:.source(.mine)) + " · " + skill.sourceNames
+        }
+        let location = skillLocation(skill)
+        return skill.provider == app.name ? location : location + " · " + skill.provider
+    }
+
+    var sourceScopes:[Scope] {
+        let apps = AgentSource.allCases.map { Scope.software(.tool($0)) } + [.software(.grok)]
+        return sidebarOrder.arrange([.source(.mine)] + apps.filter { counts[$0] != nil })
     }
 
     var quickScopes: [Scope] {
-        [.all,.favorites,.promptShelf] + sidebarOrder.arrange(Origin.allCases.map(Scope.source))
+        [.all,.favorites,.promptShelf] + sourceScopes
     }
 
     func openOverviewScope(_ scope: Scope) {
@@ -915,7 +941,7 @@ final class Library {
 
     func show(_ row:Skill) {
         if isPromptMode || !filtered.contains(where:{$0.id==row.id}) {
-            openOverviewScope(.source(row.origin))
+            openOverviewScope(row.software == nil ? .source(.mine) : row.navigationScope)
         } else if visibleDraft != nil {
             browse(scope ?? .all)
         }

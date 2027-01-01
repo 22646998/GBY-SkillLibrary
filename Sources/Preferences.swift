@@ -51,10 +51,9 @@ struct Preferences: View {
                     }
                     Spacer()
                     Button {dismiss()} label: {
-                        Image(systemName:"xmark").font(.system(size:13,weight:.medium))
-                            .foregroundStyle(Color.secondary).frame(width:26,height:26)
+                        ToolbarLineIcon(symbol:.x,size:18,color:.secondary).frame(width:26,height:26)
                             .contentShape(Rectangle())
-                    }.buttonStyle(.plain).keyboardShortcut(.cancelAction)
+                    }.buttonStyle(.plain).iconHoverRegion().keyboardShortcut(.cancelAction)
                         .accessibilityLabel("关闭设置").help("关闭设置")
                         .offset(x:9,y:-9)
                 }
@@ -107,7 +106,7 @@ struct Preferences: View {
                     .background { SidebarRowBackground(selected:selected) }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plain).iconHoverRegion()
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
             Spacer()
@@ -237,7 +236,7 @@ struct Preferences: View {
                 }
                 Divider()
             }
-            SettingsRow("分层图标来源",icon:"layers",detail:"Kubai Icons · 内置，离线可用") {
+            SettingsRow("界面图标来源",icon:"layers",detail:"Kubai Icons · 双色动效与分层图标，离线可用") {
                 Link("访问网站 ↗",destination:URL(string:"https://icons.kubai.design/")!)
                     .buttonStyle(SettingsButtonStyle())
                     .accessibilityLabel("访问 Kubai Icons 网站")
@@ -332,7 +331,7 @@ struct SourceSettings: View {
                     Spacer()
                     if compact {addDirectory}
                     Button {library.requestScan()} label: {
-                        Label(library.busy ? "扫描中…" : "重新扫描",systemImage:"arrow.clockwise")
+                        Label(library.busy ? "扫描中…" : "重新扫描",kubai:"rotate-cw")
                     }.buttonStyle(SettingsButtonStyle()).disabled(library.busy)
                 }
                 if !visible.isEmpty {SourceList(library:library,sources:visible,compact:compact)}
@@ -366,7 +365,7 @@ struct SourceSettings: View {
 
     private var addDirectory: some View {
         Button {message = library.chooseSource()} label: {
-            Label("添加目录",systemImage:"plus")
+            Label("添加目录",kubai:"folder-plus")
         }.buttonStyle(SettingsButtonStyle())
     }
 }
@@ -402,7 +401,7 @@ private struct ScanSourceRow: View {
     }
     var body: some View {
         HStack(spacing:12) {
-            LayeredIcon(name:source.icon,size:28)
+            InterfaceIcon(name:source.icon,size:24)
             VStack(alignment:.leading,spacing:3) {
                 Text(verbatim:source.title).font(.system(size:13,weight:.medium)).lineLimit(1)
                 if !compact {
@@ -417,10 +416,11 @@ private struct ScanSourceRow: View {
                 .labelsHidden().toggleStyle(SettingsSwitchStyle())
             if source.agent == nil {
                 Button {library.removeSource(source)} label: {
-                    Image(systemName:"minus.circle").font(.system(size:16)).foregroundStyle(Color.secondary)
+                    InterfaceIcon(name:"circle-minus",size:17,color:.red).iconHoverRegion()
                 }.buttonStyle(.plain).help("移除目录，保留原文件").accessibilityLabel("移除目录 \(source.title)")
             }
         }.padding(.horizontal,16).frame(height:compact ? 40 : 53)
+            .contentShape(Rectangle()).iconHoverRegion()
     }
 }
 
@@ -470,6 +470,7 @@ struct SettingsButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius:10,style:.circular)
         let tone: Double = pressed ? 230 : (enabled && hovering ? 239 : 245)
         configuration.label
+            .environment(\.interfaceIconHover,hovering)
             .font(.system(size:13,weight:.medium))
             .foregroundStyle(Color(red:96/255,green:96/255,blue:98/255))
             .padding(.horizontal,iconOnly ? 0 : 14)
@@ -507,7 +508,7 @@ private struct FolderOption: View {
         let border = RoundedRectangle(cornerRadius:13)
         Button(action:action) {
             HStack(alignment:.top,spacing:9) {
-                LayeredIcon(name:icon,size:22,selected:selected)
+                InterfaceIcon(name:icon,size:19)
                     .frame(width:16,height:18)
                 VStack(alignment:.leading,spacing:7) {
                     Text(verbatim:title).font(.system(size:13,weight:.medium))
@@ -522,7 +523,7 @@ private struct FolderOption: View {
             .overlay(border.strokeBorder(Color.libraryBlack.opacity(selected ? 1 : 0.09)))
             .contentShape(border)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).iconHoverRegion()
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -552,7 +553,7 @@ struct SettingsBackupSection: View {
             HStack {
                 Text("可用备份").fontWeight(.medium)
                 Spacer()
-                Button("刷新列表",systemImage:"arrow.clockwise") {library.refreshBackups()}
+                Button {library.refreshBackups()} label: {Label("刷新列表",kubai:"rotate-cw")}
                     .buttonStyle(.plain).foregroundStyle(Color.libraryBlack)
             }
             .font(.system(size:12)).foregroundStyle(.secondary)
@@ -665,7 +666,7 @@ private struct SettingsRow<Control:View>: View {
     }
     var body: some View {
         HStack(spacing:12) {
-            LayeredIcon(name:icon,size:32)
+            InterfaceIcon(name:icon,size:28)
             VStack(alignment:.leading,spacing:4) {
                 Text(verbatim:title).font(.system(size:13,weight:.medium))
                 if let detail {
@@ -677,7 +678,7 @@ private struct SettingsRow<Control:View>: View {
             control.fixedSize().controlSize(.regular)
         }
         .padding(.vertical,13.5).padding(.horizontal,16)
-        .frame(minHeight:65)
+        .frame(minHeight:65).contentShape(Rectangle()).iconHoverRegion()
     }
 }
 
@@ -922,11 +923,12 @@ private struct AISettings: View {
 
     private func field<Control:View>(_ title:String,icon:String,@ViewBuilder control:()->Control) -> some View {
         HStack(spacing:12) {
-            LayeredIcon(name:icon,size:28)
+            InterfaceIcon(name:icon,size:24)
             Text(verbatim:title).font(.system(size:13,weight:.medium))
             Spacer(minLength:4)
             control()
         }.padding(.horizontal,16).frame(height:48)
+            .contentShape(Rectangle()).iconHoverRegion()
     }
 
     private func resetNotice() {notice = ""; problem = false}

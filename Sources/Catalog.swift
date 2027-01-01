@@ -49,8 +49,28 @@ enum Origin: String, Codable, CaseIterable, Sendable {
     }
 }
 
+// A software group is independent of the editable topic on a skill card.
+enum SkillSoftware: Hashable, Codable, Sendable {
+    case tool(AgentSource), grok
+
+    var name:String {
+        switch self {
+        case .tool(let tool): tool.title
+        case .grok: "Grok"
+        }
+    }
+    var icon:String {
+        switch self {
+        case .tool(let tool): tool.icon
+        case .grok: "sparkles"
+        }
+    }
+    var sections:[Scope] { [.softwareSection(self,.plugin),.softwareSection(self,.system)] }
+}
+
 enum Scope: Hashable, Codable {
     case all, favorites, source(Origin), category(Origin, String)
+    case software(SkillSoftware), softwareSection(SkillSoftware,Origin)
     case promptShelf, promptCategory(UUID?)
 
     var isPromptScope: Bool {
@@ -63,6 +83,7 @@ enum Scope: Hashable, Codable {
     var parent: Scope? {
         switch self {
         case .category(let origin, _): .source(origin)
+        case .softwareSection(let app,_): .software(app)
         case .promptCategory: .promptShelf
         default: nil
         }
@@ -70,22 +91,22 @@ enum Scope: Hashable, Codable {
 
     var isBranch: Bool {
         switch self {
-        case .source, .promptShelf: true
+        case .source, .software, .promptShelf: true
         default: false
         }
     }
 
     var canReorder: Bool {
         switch self {
-        case .source, .category, .promptCategory: true
+        case .source, .category, .software, .softwareSection, .promptCategory: true
         case .all, .favorites, .promptShelf: false
         }
     }
 
     var canReorderSkills: Bool {
         switch self {
-        case .favorites, .category: true
-        case .all, .source, .promptShelf, .promptCategory: false
+        case .favorites, .category, .softwareSection: true
+        case .all, .source, .software, .promptShelf, .promptCategory: false
         }
     }
 
@@ -94,7 +115,7 @@ enum Scope: Hashable, Codable {
         return origin == skill.origin && !name.isEmpty && name != skill.category
     }
 
-    static func sidebarRows(expanded: Set<Scope>, categories: [Origin:[String]], shelf: PromptStore,
+    static func sidebarRows(expanded: Set<Scope>, personal:[String], sources:[Scope], shelf: PromptStore,
                             order: SidebarOrder = SidebarOrder()) -> [Scope] {
         var rows: [Scope] = [.all, .favorites, .promptShelf]
         if expanded.contains(.promptShelf) {
@@ -102,10 +123,13 @@ enum Scope: Hashable, Codable {
             if shelf.count(in:nil) > 0 { prompts.append(.promptCategory(nil)) }
             rows += order.arrange(prompts)
         }
-        for source in order.arrange(Origin.allCases.map(Scope.source)) {
+        for source in order.arrange(sources) {
             rows.append(source)
-            if expanded.contains(source), case .source(let origin) = source {
-                rows += order.arrange((categories[origin] ?? []).map { .category(origin, $0) })
+            guard expanded.contains(source) else {continue}
+            switch source {
+            case .source(.mine): rows += order.arrange(personal.map { .category(.mine,$0) })
+            case .software(let app): rows += order.arrange(app.sections)
+            default: break
             }
         }
         return rows
@@ -117,6 +141,8 @@ enum Scope: Hashable, Codable {
         case .favorites: favorites.contains(skill.id)
         case .promptShelf, .promptCategory: false
         case .source(let source): source == skill.origin
+        case .software(let app): skill.software == app
+        case .softwareSection(let app,let kind): skill.origin == kind && skill.software == app
         case .category(let source, let category): source == skill.origin && skill.category == category
         }
     }
@@ -192,7 +218,7 @@ struct SkillCardOrder: Codable, Equatable {
 
     func arrange(_ skills:[Skill],in scope:Scope) -> [Skill] {
         switch scope {
-        case .all, .source: return skills.sorted(by:Skill.newestFirst)
+        case .all, .source, .software: return skills.sorted(by:Skill.newestFirst)
         default: break
         }
         guard scope.canReorderSkills, let ids = saved[scope] else {return skills}
@@ -336,12 +362,24 @@ struct Skill: Equatable, Identifiable, Sendable {
     var pluginDisplayName: String?
     var singleFile: URL?
     var installations = [SkillInstallation]()
+    var software:SkillSoftware? {
+        guard origin != .mine else {return nil}
+        if origin == .plugin && pluginName == "grok-voice" {return .grok}
+        // Old bundled Codex entries can predate installation metadata.
+        let source = installations.first.flatMap { AgentSource(rawValue:$0.sourceID) } ?? .codex
+        return .tool(source)
+    }
+    var navigationScope:Scope {
+        if let software {return .softwareSection(software,origin)}
+        return .category(.mine,category)
+    }
     var file: URL { singleFile ?? folder.appendingPathComponent("SKILL.md") }
     var displayPath: URL { singleFile ?? folder }
     // Existing users may already have files in roots first supported in 1.10.
     // Keep those installs out of "new today" and automatic AI requests on upgrade.
-    var fromExpandedSources: Bool {
-        guard let first = installations.first, let agent = AgentSource(rawValue:first.sourceID) else {return false}
+    func isImported(from sources:Set<AgentSource>) -> Bool {
+        guard let first = installations.first, let agent = AgentSource(rawValue:first.sourceID),
+              sources.contains(agent) else {return false}
         switch agent {
         case .codex: return false
         case .claude, .cursor, .gemini, .opencode: return origin == .plugin
@@ -353,7 +391,10 @@ struct Skill: Equatable, Identifiable, Sendable {
         var seen = Set<String>()
         return ([provider] + installations.map(\.title)).filter {seen.insert($0).inserted}.joined(separator:" · ")
     }
-    var identifier: String { origin == .plugin ? pluginName + ":" + name : name }
+    var identifier: String {
+        // Agent Hub uses the store title as its provider, not a plugin namespace.
+        origin == .plugin && software != .tool(.agentHub) ? pluginName + ":" + name : name
+    }
     // Keep the editable first example and personal notes independent of the fixed suggestions.
     var examples: [String] { exampleRows.map(\.text) }
     var exampleRows: [(title:String, text:String)] {
@@ -569,8 +610,8 @@ struct Header: Sendable {
                 multi = nil
                 guard let split = s.firstIndex(of:":") else { continue }
                 let k = String(s[..<split])
-                if !["name","description","description_zh","display_name","display_name_zh","version"].contains(k) { continue }
-                if line.first?.isWhitespace == true && ["name","description"].contains(k) { continue }
+                if !["name","description","description_zh","display_name","display_name_zh","version","alias"].contains(k) { continue }
+                if line.first?.isWhitespace == true && ["name","description","alias"].contains(k) { continue }
                 let value = s[s.index(after:split)...].trimmingCharacters(in:.whitespaces)
                 if ["|",">","|-",">-","|+",">+",""].contains(value) { multi = k; fields[k] = "" }
                 else { fields[k] = value.trimmingCharacters(in:CharacterSet(charactersIn:"\"'")) }
@@ -638,14 +679,15 @@ actor LibraryScanner {
         cached[file] = (updated,bytes,parsed)
         return parsed
     }
-    private func entry(_ folder:URL, origin:Origin, provider:String, key:String, state:String, archived:Bool = false, singleFile:URL? = nil) -> Skill? {
+    private func entry(_ folder:URL, origin:Origin, provider:String, key:String, state:String, archived:Bool = false, singleFile:URL? = nil, agentHub:Bool = false) -> Skill? {
         guard let meta = read(folder,singleFile:singleFile) else { return nil }
         let fallback = singleFile?.deletingPathExtension().lastPathComponent ?? folder.lastPathComponent
         let name = meta.get("name") ?? fallback
         let main = meta.get("description_zh") ?? meta.get("description") ?? meta.intro
-        let alias = meta.get("display_name_zh") ?? meta.get("display_name") ?? name
+        let storeName = agentHub ? (agentHubTitle(in:folder) ?? meta.get("alias")) : nil
+        let alias = meta.get("display_name_zh") ?? storeName ?? meta.get("display_name") ?? name
         var g = guide[name] ?? guide[fallback] ?? Guide(title:alias,summary:main.isEmpty ? "打开 SKILL.md 查看说明。" : String(main.prefix(380)))
-        if let title = meta.get("display_name_zh") { g.title = title }
+        if let title = meta.get("display_name_zh") ?? storeName { g.title = title }
         if let summary = meta.get("description_zh") { g.summary = String(summary.prefix(380)) }
         if origin != .mine { g.number = 0 }
         if g.example.isEmpty && !g.summary.isEmpty {
@@ -701,7 +743,7 @@ actor LibraryScanner {
     }
     func scan(destination:URL, copyNew: Bool, now:Date = Date(), knownDates:[String:Date]? = nil,
               preferences:ScanPreferences = .init(), aliases:[String:String] = [:], forceReload:Bool = false,
-              importingSources:Bool = false) -> Report {
+              importingSources:Set<AgentSource> = []) -> Report {
         // Synced edits can preserve both byte count and modification time.
         if forceReload {
             cached.removeAll(keepingCapacity:true)
@@ -736,11 +778,24 @@ actor LibraryScanner {
                 let install = SkillInstallation(sourceID:kind.rawValue,title:provider,file:path.appendingPathComponent("SKILL.md"),
                                                 personalRoot:location)
                 if seenPaths.contains(src.path), let first = mine.firstIndex(where:{$0.folder.path == src.path}) {
-                    mine[first].installations.append(install)
+                    var duplicate = install
+                    if mine[first].origin != .mine {duplicate.personalRoot = nil}
+                    mine[first].installations.append(duplicate)
                     seen.insert(key)
                     continue
                 }
                 let originKey = "mine:" + (seen.contains(key) ? provider + "/" : "") + key
+                // Keep the old ID for favorites, notes and dates. The link remains
+                // where the tool installed it; plugin files are never synced or trashed.
+                if let plugin = linkedGrokPlugin(src), var item = entry(src,origin:.plugin,provider:plugin,
+                    key:originKey,state:"插件技能 · 只读") {
+                    item.pluginDisplayName = "Grok Voice"
+                    item.installations = [.init(sourceID:install.sourceID,title:install.title,file:install.file)]
+                    seenPaths.insert(src.path)
+                    seen.insert(key)
+                    mine.append(item)
+                    continue
+                }
                 guard var item = entry(src,origin:.mine,provider:provider,key:originKey,state:"仅在本机") else {continue}
                 item.installations = [install]
                 seenPaths.insert(src.path)
@@ -823,7 +878,7 @@ actor LibraryScanner {
             let skill = report.skills[index]
             if let known = knownDates?[skill.id] {
                 report.skills[index].addedAt = known
-            } else if knownDates != nil && !(importingSources && skill.fromExpandedSources) {
+            } else if knownDates != nil && !skill.isImported(from:importingSources) {
                 report.skills[index].addedAt = now
             } else {
                 let info = try? skill.displayPath.resourceValues(forKeys:[.addedToDirectoryDateKey,.creationDateKey])
@@ -838,6 +893,19 @@ actor LibraryScanner {
         struct Interface: Decodable { let displayName: String? }
         let interface: Interface?
         let name: String?
+    }
+
+    private func linkedGrokPlugin(_ folder:URL) -> String? {
+        let skills = folder.deletingLastPathComponent()
+        let bundle = skills.deletingLastPathComponent()
+        guard skills.lastPathComponent == "skills", bundle.lastPathComponent == "grok-voice" else {return nil}
+        for manifest in [".cursor-plugin/plugin.json",".codex-plugin/plugin.json",".claude-plugin/plugin.json"] {
+            guard let data = metadataBytes(bundle.appending(path:manifest)),
+                  let info = try? JSONDecoder().decode(PluginManifest.self,from:data),
+                  info.name == "grok-voice" else {continue}
+            return info.name
+        }
+        return nil
     }
 
     private func pluginTitle(in version:URL, fallback:String) -> String {
@@ -901,6 +969,28 @@ actor LibraryScanner {
         let folder: URL
         let key: String
         var plugin: String? = nil
+        var builtins = Set<String>()
+        var worker = false
+    }
+
+    private func metadataBytes(_ file:URL) -> Data? {
+        guard let info = try? file.resourceValues(forKeys:[.isRegularFileKey,.isSymbolicLinkKey,.fileSizeKey]),
+              info.isRegularFile == true, info.isSymbolicLink == false, let size = info.fileSize,
+              size <= 256 * 1024 else {return nil}
+        return try? Data(contentsOf:file)
+    }
+
+    private func agentHubTitle(in folder:URL) -> String? {
+        struct StoreEntry: Decodable {let skillName:String}
+        guard let data = metadataBytes(folder.appending(path:".version.json")),
+              let entry = try? JSONDecoder().decode(StoreEntry.self,from:data) else {return nil}
+        let title = entry.skillName.trimmingCharacters(in:.whitespacesAndNewlines)
+        return title.isEmpty || title.count > 256 ? nil : title
+    }
+
+    private func realDirectory(_ url:URL) -> Bool {
+        guard let info = try? url.resourceValues(forKeys:[.isDirectoryKey,.isSymbolicLinkKey]) else {return false}
+        return info.isDirectory == true && info.isSymbolicLink == false
     }
 
     // Only inspect the immediate packages of a known store. Don't crawl sessions,
@@ -920,6 +1010,25 @@ actor LibraryScanner {
         }
         switch root.layout {
         case .skills: break
+        case .agentHub:
+            guard realDirectory(root.url) else {return []}
+            for account in children(root.url) {
+                let key = "package:\(source.id)/\(account.lastPathComponent)"
+                let folder = account.appending(path:"skills")
+                if realDirectory(folder) {
+                    let stamp = metadataBytes(folder.appending(path:".builtin-skills-sync-stamp")) ?? Data()
+                    let names = String(decoding:stamp,as:UTF8.self).split(whereSeparator:\.isNewline).map(String.init)
+                    packages.append(.init(folder:folder,key:key + "/skills",plugin:source.title,builtins:Set(names)))
+                }
+                let workers = account.appending(path:"digital-workers")
+                guard realDirectory(workers) else {continue}
+                for worker in children(workers) {
+                    let skills = worker.appending(path:"skills")
+                    guard realDirectory(skills) else {continue}
+                    packages.append(.init(folder:skills,key:key + "/workers/" + worker.lastPathComponent,
+                                          plugin:source.title,worker:true))
+                }
+            }
         case .extensions:
             for plugin in children(root.url) {
                 let name = plugin.lastPathComponent
@@ -996,18 +1105,24 @@ actor LibraryScanner {
     private func skills(in package:SkillPackage, source:ScanSource) -> [Skill] {
         var found = [Skill]()
         let root = package.folder
-        let maxDepth = source.agent == .deepseek || source.agent == .claude || source.agent == .gemini ? 1 : 6
+        let agentHub = source.agent == .agentHub
+        let maxDepth = agentHub || source.agent == .deepseek || source.agent == .claude || source.agent == .gemini ? 1 : 6
         // A child URL may be canonicalized by FileManager (e.g. /var becomes
         // /private/var). Derive IDs from traversed names, never absolute depth.
         func visit(_ folder:URL, relative:[String]) {
             let manifest = folder.appendingPathComponent("SKILL.md")
-            if fm.fileExists(atPath:manifest.path) {
+            if agentHub && !relative.isEmpty && !realDirectory(folder) {return}
+            if (!agentHub || !relative.isEmpty) && fm.fileExists(atPath:manifest.path) {
+                if agentHub && (try? manifest.resourceValues(forKeys:[.isSymbolicLinkKey]).isSymbolicLink) != false {return}
                 let plugin = package.plugin
                 if source.agent == .deepseek && !validSkill(folder) {return}
-                if var item = entry(folder,origin:plugin == nil ? .mine : .plugin,
+                let builtin = package.builtins.contains(folder.lastPathComponent)
+                let origin:Origin = builtin ? .system : (plugin == nil ? .mine : .plugin)
+                let state = builtin ? "系统自带 · 只读" : (plugin == nil ? "仅在本机" : "插件技能 · 只读")
+                if var item = entry(folder,origin:origin,
                                     provider:plugin ?? source.provider,key:package.key + "/" + relative.joined(separator:"/"),
-                                    state:plugin == nil ? "仅在本机" : "插件技能 · 只读") {
-                    item.pluginDisplayName = plugin
+                                    state:state,agentHub:agentHub) {
+                    item.pluginDisplayName = package.worker ? "数字员工" : plugin
                     item.installations = [.init(sourceID:source.id,title:source.provider,file:manifest,
                                                 personalRoot:plugin == nil ? root : nil)]
                     found.append(item)
@@ -1045,6 +1160,18 @@ actor LibraryScanner {
         return found
     }
 
+    // Store timestamps and Finder metadata can differ between worker copies.
+    // Still compare every script and supporting file, not just the manifest.
+    private func equalAgentHubPackages(_ left:URL, _ right:URL) -> Bool {
+        guard let a = try? fm.contentsOfDirectory(atPath:left.path),
+              let b = try? fm.contentsOfDirectory(atPath:right.path) else {return false}
+        let ignored = [".version.json",".DS_Store"]
+        let names = Set(a).subtracting(ignored)
+        return names == Set(b).subtracting(ignored) && names.allSatisfy {
+            fm.contentsEqual(atPath:left.appending(path:$0).path,andPath:right.appending(path:$0).path)
+        }
+    }
+
     // Match links by their targets. For separate copies compare the whole package,
     // so different scripts or supporting files cannot disappear behind one name.
     private func merge(_ items:[Skill], previousAliases:[String:String], knownDates:[String:Date]?, into report:inout Report) {
@@ -1058,6 +1185,10 @@ actor LibraryScanner {
                 guard existing.original == item.original, (existing.singleFile == nil) == (item.singleFile == nil),
                       existing.installations.first?.sourceID != item.installations.first?.sourceID ||
                         (existing.origin == item.origin && existing.provider == item.provider) else {return false}
+                if existing.installations.first?.sourceID == AgentSource.agentHub.rawValue,
+                   item.installations.first?.sourceID == AgentSource.agentHub.rawValue {
+                    return equalAgentHubPackages(existing.folder,item.folder)
+                }
                 return fm.contentsEqual(atPath:existing.displayPath.resolvingSymlinksInPath().path,
                                         andPath:item.displayPath.resolvingSymlinksInPath().path)
             }

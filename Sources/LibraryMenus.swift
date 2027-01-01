@@ -2,22 +2,43 @@ import SwiftUI
 import AppKit
 
 struct LibraryAction: Identifiable {
+    let id: String
     let title: String
     let icon: String
     let iconTint: Color?
     let divider: Bool
     let enabled: Bool
+    let checked: Bool
     let run: @MainActor () -> Void
-    var id: String {title}
 
     init(_ title:String, _ icon:String, iconTint:Color? = nil, divider:Bool = false, enabled:Bool = true,
+         checked:Bool = false, id:String? = nil,
          run:@escaping @MainActor () -> Void) {
+        self.id = id ?? title
+        self.checked = checked
         self.title = title
         self.icon = icon
-        self.iconTint = iconTint
+        self.iconTint = iconTint ?? (icon == "trash" ? .red : nil)
         self.divider = divider
         self.enabled = enabled
         self.run = run
+    }
+}
+
+/// Buttons and context clicks share the same panel and keyboard handling.
+struct LibraryMenuButton<Content:View>: View {
+    let actions: @MainActor () -> [LibraryAction]
+    @ViewBuilder let label: () -> Content
+    @State private var anchor = MenuWindowAnchor.Reference()
+
+    var body: some View {
+        Button {
+            guard let view = anchor.view, let window = view.window else {return}
+            let frame = window.convertToScreen(view.convert(view.bounds,to:nil))
+            ActionPanel.present(actions(),in:window,at:NSPoint(x:frame.minX,y:frame.minY),anchor:frame,owner:anchor)
+        } label: {label()}
+        .background(MenuWindowAnchor(reference:anchor).allowsHitTesting(false))
+        .onDisappear {ActionPanel.dismiss(for:anchor)}
     }
 }
 
@@ -84,7 +105,7 @@ struct SkillRemovalSheet: View {
     var body: some View {
         VStack(alignment:.leading,spacing:16) {
             HStack(spacing:10) {
-                Image(systemName:"trash").foregroundStyle(.red)
+                InterfaceIcon(name:"trash",size:22,color:.red)
                 Text("删除个人技能？")
             }.font(.title2.weight(.semibold))
             Text(verbatim:skill.guide.title).font(.headline).lineLimit(2)
@@ -178,22 +199,36 @@ private struct ContextTarget:NSViewRepresentable {
 }
 
 @MainActor @Observable private final class ActionSelection {
-    var title:String?
+    var id:String?
+    var scrollTarget:String?
 }
 
 private final class ActionPanel:NSPanel {
     // Allow the menu to draw a lighter shadow inside the transparent window.
     private static let shadowInset: CGFloat = 18
+    private static weak var current:ActionPanel?
+    private weak var owner:MenuWindowAnchor.Reference?
+    private var outsideMonitor:Any?
     private let selection = ActionSelection()
     private var actions = [LibraryAction]()
     override var canBecomeKey: Bool {true}
     override var canBecomeMain: Bool {false}
 
-    static func present(_ actions:[LibraryAction],in window:NSWindow,at point:NSPoint) {
+    static func dismiss(for owner:MenuWindowAnchor.Reference) {
+        if current?.owner === owner {current?.dismissMenu()}
+    }
+
+    static func present(_ actions:[LibraryAction],in window:NSWindow,at point:NSPoint,
+                        anchor:NSRect? = nil,owner:MenuWindowAnchor.Reference? = nil) {
+        current?.dismissMenu()
         guard !actions.isEmpty,
               let area = (NSScreen.screens.first { $0.frame.contains(point) } ?? window.screen)?.visibleFrame else {return}
         let panel = ActionPanel(contentRect:.zero,styleMask:.borderless,backing:.buffered,defer:false)
+        current = panel
+        panel.owner = owner
         panel.actions = actions
+        panel.selection.id = actions.first(where: \.checked)?.id
+        panel.selection.scrollTarget = panel.selection.id
         panel.title = "快捷操作"
         panel.isReleasedWhenClosed = false
         panel.isOpaque = false
@@ -202,17 +237,35 @@ private final class ActionPanel:NSPanel {
         panel.acceptsMouseMovedEvents = true
         panel.animationBehavior = .none
         panel.appearance = window.effectiveAppearance
-        let view = NSHostingView(rootView:ActionList(actions:actions,selection:panel.selection) { [weak panel] action in
+        let titleWidth = actions.map { ($0.title as NSString).size(withAttributes:[.font:NSFont.systemFont(ofSize:13,weight:.medium)]).width }.max() ?? 0
+        let width = min(360,max(190,anchor?.width ?? 0,ceil(titleWidth) + 92))
+        let view = NSHostingView(rootView:ActionList(actions:actions,selection:panel.selection,width:width) { [weak panel] action in
             panel?.choose(action)
         }.padding(shadowInset))
         panel.contentView = view
-        // Keep the visible menu anchored to the cursor, excluding the shadow margins.
+        // Align to the button or the context click, excluding the shadow margins.
         let menu = NSRect(origin:.zero,size:view.fittingSize).insetBy(dx:shadowInset,dy:shadowInset)
-        let x = min(max(point.x-4,area.minX+4),area.maxX-menu.width-4)
-        let y = min(max(point.y-menu.height+4,area.minY+4),area.maxY-menu.height-4)
+        let x = min(max(anchor?.minX ?? point.x-4,area.minX+4),area.maxX-menu.width-4)
+        var top = anchor.map { $0.minY-6 } ?? point.y+4
+        if let anchor, top-menu.height < area.minY+4, anchor.maxY+6+menu.height <= area.maxY-4 {
+            top = anchor.maxY + 6 + menu.height
+        }
+        let y = min(max(top-menu.height,area.minY+4),area.maxY-menu.height-4)
         let frame = NSRect(origin:NSPoint(x:x,y:y),size:menu.size)
         panel.setFrame(frame.insetBy(dx:-shadowInset,dy:-shadowInset),display:true)
         window.addChildWindow(panel,ordered:.above)
+        // A click in an inactive window can present a panel without making it key.
+        // In that case there will be no resignKey callback to close it.
+        panel.outsideMonitor = NSEvent.addLocalMonitorForEvents(matching:[.leftMouseDown,.rightMouseDown,.keyDown]) { [weak panel] event in
+            guard let panel, event.window !== panel else {return event}
+            if event.type == .keyDown, event.window === panel.parent, panel.handleKey(event) {return nil}
+            panel.dismissMenu(restoreFocus:false)
+            return event
+        }
+        NotificationCenter.default.addObserver(panel,selector:#selector(closeWithParent),
+                                                name:NSWindow.willCloseNotification,object:window)
+        NotificationCenter.default.addObserver(panel,selector:#selector(closeWithParent),
+                                                name:NSApplication.didResignActiveNotification,object:NSApp)
         panel.makeKeyAndOrderFront(nil)
     }
 
@@ -222,19 +275,27 @@ private final class ActionPanel:NSPanel {
         action.run()
     }
 
-    private func dismissMenu() {
+    @objc private func closeWithParent(_ notification:Notification) {
+        dismissMenu(restoreFocus:false)
+    }
+
+    private func dismissMenu(restoreFocus:Bool = true) {
+        if let outsideMonitor {
+            NSEvent.removeMonitor(outsideMonitor)
+            self.outsideMonitor = nil
+        }
+        NotificationCenter.default.removeObserver(self,name:NSWindow.willCloseNotification,object:parent)
+        NotificationCenter.default.removeObserver(self,name:NSApplication.didResignActiveNotification,object:NSApp)
+        if Self.current === self {Self.current = nil}
         guard let parent else {return}
         parent.removeChildWindow(self)
         orderOut(nil)
-        if NSApp.isActive && NSApp.keyWindow == nil {parent.makeKey()}
+        if restoreFocus && NSApp.isActive && NSApp.keyWindow == nil {parent.makeKey()}
     }
 
     override func resignKey() {
         super.resignKey()
-        if let parent {
-            parent.removeChildWindow(self)
-            orderOut(nil)
-        }
+        if parent != nil {dismissMenu(restoreFocus:false)}
     }
 
     override func sendEvent(_ event:NSEvent) {
@@ -244,22 +305,26 @@ private final class ActionPanel:NSPanel {
             dismissMenu()
             return
         }
-        if event.type == .keyDown {
-            let active = actions.filter(\.enabled)
-            let index = active.firstIndex { $0.title == selection.title }
-            switch event.keyCode {
-            case 53: dismissMenu()
-            case 36,76,49: if let index {choose(active[index])}
-            case 125,126:
-                guard !active.isEmpty else {return}
-                let down = event.keyCode == 125
-                let next = (index ?? (down ? -1 : 0)) + (down ? 1 : -1)
-                selection.title = active[(next + active.count) % active.count].title
-            default: super.sendEvent(event)
-            }
-        } else {
-            super.sendEvent(event)
+        if event.type == .keyDown && handleKey(event) {return}
+        super.sendEvent(event)
+    }
+
+    private func handleKey(_ event:NSEvent) -> Bool {
+        guard event.modifierFlags.intersection([.command,.control,.option]).isEmpty else {return false}
+        let active = actions.filter(\.enabled)
+        let index = active.firstIndex { $0.id == selection.id }
+        switch event.keyCode {
+        case 53: dismissMenu()
+        case 36,76,49: if let index {choose(active[index])}
+        case 125,126:
+            guard !active.isEmpty else {return true}
+            let down = event.keyCode == 125
+            let next = (index ?? (down ? -1 : 0)) + (down ? 1 : -1)
+            selection.id = active[(next + active.count) % active.count].id
+            selection.scrollTarget = selection.id
+        default: return false
         }
+        return true
     }
 }
 
@@ -267,40 +332,24 @@ private struct ActionList: View {
     @Environment(\.pixelLength) private var pixel
     let actions:[LibraryAction]
     let selection:ActionSelection
+    let width:CGFloat
     let choose:(LibraryAction) -> Void
 
     var body: some View {
-        VStack(spacing:1) {
-            ForEach(actions) { action in
-                let active = selection.title == action.title
-                if action.divider {Divider().padding(.horizontal,9).padding(.vertical,5)}
-                Button {choose(action)} label: {
-                    HStack(spacing:10) {
-                        let icon = LayeredIcon(name:action.icon,size:22)
-                        if let tint = action.iconTint {
-                            icon.brightness(-0.12)
-                                .overlay {tint.blendMode(.color)}
-                                .compositingGroup().mask(icon)
-                        } else {
-                            icon
+        Group {
+            if actions.count > 10 {
+                ScrollViewReader { proxy in
+                    ScrollView { rows }
+                        .frame(height:350)
+                        .onChange(of:selection.scrollTarget,initial:true) { _, id in
+                            if let id {proxy.scrollTo(id)}
                         }
-                        Text(verbatim:action.title)
-                            .font(.system(size:13,weight:active ? .medium : .regular))
-                            .foregroundStyle(action.icon == "trash" ? Color.red : Color.libraryBlack)
-                        Spacer(minLength:4)
-                    }
-                    .padding(.horizontal,10).frame(height:34)
-                    .background { SidebarRowBackground(selected:active).scaleEffect(x:1,y:0.9) }
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).disabled(!action.enabled)
-                .onHover { inside in
-                    if inside && action.enabled {selection.title = action.title}
-                    else if active {selection.title = nil}
-                }
+            } else {
+                rows
             }
         }
-        .padding(7).frame(width:190)
+        .padding(7).frame(width:width)
         .background {
             let shape = RoundedRectangle(cornerRadius:15)
             shape.fill(Color.libraryPane)
@@ -308,5 +357,39 @@ private struct ActionList: View {
                 .overlay(shape.strokeBorder(Color.libraryBlack.opacity(0.08),lineWidth:pixel))
         }
         .libraryAppearance()
+    }
+
+    private var rows: some View {
+        VStack(spacing:1) {
+            ForEach(actions) { action in
+                let active = selection.id == action.id
+                if action.divider {Divider().padding(.horizontal,9).padding(.vertical,5)}
+                Button {choose(action)} label: {
+                    HStack(spacing:10) {
+                        InterfaceIcon(name:action.icon,size:19,color:action.iconTint)
+                            .environment(\.interfaceIconHover,active)
+                        Text(verbatim:action.title)
+                            .font(.system(size:13,weight:active ? .medium : .regular))
+                            .lineLimit(1).truncationMode(.middle)
+                            .foregroundStyle(action.icon == "trash" ? Color.red : Color.libraryBlack)
+                        Spacer(minLength:4)
+                        if action.checked {
+                            Image(systemName:"checkmark").font(.system(size:12,weight:.semibold))
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .padding(.horizontal,10).frame(height:34)
+                    .background { SidebarRowBackground(selected:active).scaleEffect(x:1,y:0.9) }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).disabled(!action.enabled)
+                .accessibilityAddTraits(action.checked ? .isSelected : [])
+                .id(action.id)
+                .onHover { inside in
+                    if inside && action.enabled {selection.id = action.id}
+                    else if active {selection.id = nil}
+                }
+            }
+        }
     }
 }

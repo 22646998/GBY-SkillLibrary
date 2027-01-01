@@ -41,7 +41,7 @@ struct Usage: View {
                     Text(skill.guide.summary).font(.system(size:14)).foregroundStyle(Color.secondary).lineSpacing(5)
                         .fixedSize(horizontal:false,vertical:true).textSelection(.enabled)
                     if !skill.guide.tip.isEmpty {
-                        Label(skill.guide.tip,systemImage:"lightbulb")
+                        Label(skill.guide.tip,kubai:"lightbulb").iconHoverRegion()
                             .font(.callout).foregroundStyle(Color.secondary).lineSpacing(4)
                             .fixedSize(horizontal:false,vertical:true)
                     }
@@ -78,20 +78,23 @@ struct Usage: View {
             Button {
                 library.copy(skill.identifier,message:"名称已复制")
             } label: {
-                Image(systemName:"doc.on.doc")
-                    .font(.system(size:size))
+                ToolbarLineIcon(symbol:.copy,size:16,color:.secondary)
                     .frame(width:24,height:22)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plain).iconHoverRegion()
             .help("复制技能标识").accessibilityLabel("复制技能标识")
         }
         .foregroundStyle(Color.secondary)
     }
 
     private var addUsage: some View {
-        Button("新增用法",systemImage:"plus") {
-            library.panel = .prompt(skill,nil)
+        Button {library.panel = .prompt(skill,nil)} label: {
+            Label {
+                Text("新增用法")
+            } icon: {
+                ToolbarLineIcon(symbol:.plus,size:17,color:.libraryBlack)
+            }
         }
         .buttonStyle(AddUsageButton()).fixedSize()
         .help("为当前技能新增用法  ⇧⌘N").accessibilityIdentifier("addPersonalPrompt")
@@ -103,6 +106,7 @@ struct DetailCardButton: ButtonStyle {
     func makeBody(configuration:Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius:13,style:.continuous)
         configuration.label
+            .environment(\.interfaceIconHover,hovering)
             .foregroundStyle(Color.libraryBlack)
             .padding(.horizontal,12).padding(.vertical,10)
             .background(Color.primary.opacity(configuration.isPressed ? 0.12 : hovering ? 0.075 : 0.022),in:shape)
@@ -239,6 +243,7 @@ struct PrimaryButton: ButtonStyle {
         let highlight = configuration.isPressed ? 0.24 : raised ? 0.13 : 0
         let base = Color.libraryBlack
         configuration.label
+            .environment(\.interfaceIconHover,hovering)
             .font(labelFont.weight(.medium))
             .foregroundStyle(.white)
             .padding(.horizontal,large ? 15 : 12)
@@ -265,6 +270,7 @@ private struct AddUsageButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let ink = Color.libraryBlack
         configuration.label
+            .environment(\.interfaceIconHover,hovering)
             .font(.system(size:13,weight:.medium))
             .foregroundStyle(ink)
             .padding(.horizontal,15)
@@ -338,8 +344,6 @@ struct UsageCard: View {
     private static let hoverGlow = Color(.sRGB,red:35/255,green:129/255,blue:236/255)
     private static let heading = Color(.sRGB,red:246/255,green:242/255,blue:195/255)
     private static let ink = Color(.sRGB,red:198/255,green:216/255,blue:237/255)
-    private static let copyIcon = NSImage(named:"UsageCopy").map { Image(nsImage:$0) }
-        ?? Image(systemName:"doc.on.doc")
 
     var body: some View {
         Button(action:copyUsage) {
@@ -396,10 +400,9 @@ struct UsageCard: View {
     }
 
     private var copyGlyph: some View {
-        Self.copyIcon.renderingMode(.original).resizable()
+        ToolbarLineIcon(symbol:.copy,size:17,color:hovering ? .white : Self.ink)
+            .environment(\.interfaceIconHover,hovering)
             .frame(width:16,height:18)
-            .foregroundStyle(Self.ink)
-            .accessibilityHidden(true)
     }
 
     private var content: some View {
@@ -511,7 +514,7 @@ struct FileInfo: View {
             Grid(alignment:.leading,horizontalSpacing:18,verticalSpacing:8) {
                 GridRow {
                     Text("来源").foregroundStyle(Color.secondary)
-                    Text(library.displayName(for:.source(skill.origin))+" · "+skill.sourceNames).textSelection(.enabled)
+                    Text(library.skillSource(skill)).textSelection(.enabled)
                 }
                 GridRow {
                     Text("分类").foregroundStyle(Color.secondary)
@@ -527,7 +530,7 @@ struct FileInfo: View {
                     HStack(spacing:6) {
                         Button {NSWorkspace.shared.activateFileViewerSelecting([location.file])} label: {
                             HStack(spacing:10) {
-                                Image(systemName:"folder").foregroundStyle(Color.secondary)
+                                InterfaceIcon(name:"folder",size:18)
                                 VStack(alignment:.leading,spacing:4) {
                                     Text(verbatim:location.title).fontWeight(.medium)
                                     Text(verbatim:(location.path.path as NSString).abbreviatingWithTildeInPath)
@@ -537,7 +540,7 @@ struct FileInfo: View {
                             }
                         }.buttonStyle(DetailCardButton()).help(location.path.path)
                         Button {library.copy(location.path.path,message:"路径已复制")} label: {
-                            Image(systemName:"doc.on.doc")
+                            InterfaceIcon(name:"copy",size:17)
                         }.buttonStyle(SettingsButtonStyle(iconOnly:true)).help("复制路径").accessibilityLabel("复制 \(location.title) 路径")
                     }
                 }
@@ -560,7 +563,7 @@ struct FileInfo: View {
     private var primaryFolder: some View {
         Button {skill.reveal()} label: {
             HStack(spacing:11) {
-                Image(systemName:"folder").font(.system(size:18)).foregroundStyle(Color.secondary)
+                InterfaceIcon(name:"folder-open",size:22)
                 VStack(alignment:.leading,spacing:4) {
                     Text("在访达中显示").font(.body.weight(.medium))
                     Text(verbatim:(skill.displayPath.path as NSString).abbreviatingWithTildeInPath)
@@ -576,9 +579,13 @@ struct FileInfo: View {
     }
 
     @ViewBuilder private var fileActions: some View {
-        Button(skill.singleFile == nil ? "查看 SKILL.md" : "查看原文",systemImage:"doc.text"){ library.panel = .original(skill) }
+        Button {library.panel = .original(skill)} label: {
+            Label(skill.singleFile == nil ? "查看 SKILL.md" : "查看原文",kubai:"file-text")
+        }
         if skill.installations.count < 2 {
-            Button("复制路径",systemImage:"doc.on.doc") { library.copy(skill.displayPath.path,message:"路径已复制") }
+            Button {library.copy(skill.displayPath.path,message:"路径已复制")} label: {
+                Label("复制路径",kubai:"copy")
+            }
         }
         if !skill.original.isEmpty {
             Button(expanded ? "收起说明" : "原始说明",systemImage:expanded ? "chevron.up" : "chevron.down") {
@@ -595,7 +602,7 @@ struct OriginalText:View {
     var body:some View {
         VStack(alignment:.leading,spacing:14) {
             HStack {
-                Label(skill.name,systemImage:"doc.text").font(.headline)
+                Label(skill.name,kubai:"file-text").font(.headline)
                 Spacer()
                 Text("\(skill.file.lastPathComponent) · 只读").foregroundStyle(Color.secondary)
             }

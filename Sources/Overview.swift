@@ -38,17 +38,11 @@ struct LibraryOverview: View {
 }
 
 private struct SourceSlice: Identifiable {
-    let origin: Origin
+    let scope: Scope
     let count: Int
     let name: String
-    var id: Origin {origin}
-    var color: Color {
-        switch origin {
-        case .mine: Color.libraryBlack
-        case .plugin: Color(white:0.4)
-        case .system: Color(white:0.8)
-        }
-    }
+    var id: Scope {scope}
+    let color: Color
 }
 
 private struct SourceBreakdown: View {
@@ -57,9 +51,11 @@ private struct SourceBreakdown: View {
 
     var body: some View {
         let total = library.count(in:.all)
-        let sources = library.sidebarOrder.arrange(Origin.allCases.map(Scope.source)).compactMap { scope -> SourceSlice? in
-            guard case .source(let origin) = scope else {return nil}
-            return SourceSlice(origin:origin,count:library.count(in:scope),name:library.displayName(for:scope))
+        let scopes = library.sourceScopes
+        let sources = scopes.enumerated().map { index,scope in
+            let shade = 0.4 + 0.4 * Double(index-1) / Double(max(1,scopes.count-2))
+            return SourceSlice(scope:scope,count:library.count(in:scope),name:library.displayName(for:scope),
+                               color:index == 0 ? .libraryBlack : Color(white:shade))
         }
         HStack(spacing:20) {
             Button {library.openOverviewScope(.all)} label: {
@@ -92,7 +88,7 @@ private struct SourceBreakdown: View {
             .accessibilityValue("\(total)")
             VStack(spacing:2) {
                 ForEach(sources) { slice in
-                    Button { library.openOverviewScope(.source(slice.origin)) } label: {
+                    Button { library.openOverviewScope(slice.scope) } label: {
                         HStack(spacing:7) {
                             Circle().fill(slice.color).frame(width:9,height:9)
                             Text(slice.name).lineLimit(1)
@@ -119,7 +115,7 @@ private struct OverviewShortcut: View {
     var body: some View {
         Button {library.openOverviewScope(scope)} label: {
             HStack(spacing:7) {
-                LayeredIcon(name:library.sidebarIcon(for:scope),size:26)
+                InterfaceIcon(name:library.sidebarIcon(for:scope),size:23)
                 Text(library.displayName(for:scope)).lineLimit(1)
                 Spacer(minLength:0)
                 if scope == .promptShelf && library.shelf.loadFailed {
